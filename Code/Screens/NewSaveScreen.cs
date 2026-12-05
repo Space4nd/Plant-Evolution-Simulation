@@ -14,7 +14,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
     {
         private string Directory;
         public event Action<Terrain> NewTerrainEvent;
-        private Terrain t = new();
+        private Terrain t = new("..\\..\\..\\Saves\\Save_1\\Terrain");
 
         public NewSaveScreen(string directory)
         {

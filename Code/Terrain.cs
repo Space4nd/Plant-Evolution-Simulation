@@ -17,8 +17,9 @@ namespace Plant_Evolution_Simulation.Code
         public int Height;
         public int Seed;
         private SimplexPerlin Perlin;
+        public string Directory;
 
-        public int AltitudeRange; //test
+        public int AltitudeRange;
         public double AmplitudePercentageChange;
         public double AxialTilt; // in degrees
         public double CloudHumidityCutOff;
@@ -42,8 +43,9 @@ namespace Plant_Evolution_Simulation.Code
         public int Year => (TotalDays - Day) / YearLength;
         #endregion
 
-        public Terrain()
+        public Terrain(string directory)
         {
+            Directory = directory;
         }
 
         public void Generate()
@@ -114,7 +116,7 @@ namespace Plant_Evolution_Simulation.Code
             {
                 for (int lon = 0; lon < Width; lon++)
                 {
-                    terrain[lat, lon] = new Tile((0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
+                    terrain[lat, lon] = new Tile($"{Directory}\\Tile_{lat}_{lon}", (0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
 
                     double altitude = GetNoise(terrain[lat, lon], 8, 0, 0, 0);
                     maxAltitude = Math.Max(maxAltitude, altitude);

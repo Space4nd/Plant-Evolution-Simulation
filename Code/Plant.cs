@@ -4,6 +4,7 @@
     {
         public Action<Plant> Germinate;
 
+        public string Directory;
         public int Generation { private set; get; }
         public Genome Genes { private set; get; }
 
