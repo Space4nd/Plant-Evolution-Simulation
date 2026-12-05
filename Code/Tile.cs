@@ -6,6 +6,7 @@
         public double[] CoodRad = new double[2];
         public double[] Position = new double[3];
         public double Area;
+        public string Directory;
 
         public List<Plant> Plants = new();
         public double[] FoliageDensity = new double[80]; // percent sunlight that reaches each layer
@@ -28,10 +29,10 @@
         public double Sunlight;
         public double Temperature;
         public double WaterPotential;
-        public double Wind;
 
-        public Tile(double latitude, double longitude, int earthRadius, double deltaLatitude)
+        public Tile(string directory, double latitude, double longitude, int earthRadius, double deltaLatitude)
         {
+            Directory = directory;
             CoordDeg[0] = latitude;
             CoordDeg[1] = longitude;
             CoodRad[0] = latitude * Math.PI / 180;
