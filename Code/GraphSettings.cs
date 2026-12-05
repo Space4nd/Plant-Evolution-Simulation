@@ -17,13 +17,14 @@
         Gene_MaxHealth,
         Gene_ReproductionStages,
         Gene_OffspringMaxAge,
-        Gene_ReproductionAge
+        Gene_ReproductionAge // test // test
     }
 
     public enum GraphAxis { Latitude, Longitude, Time }
 
     public class GraphSettings
     {
+        string str = "";
         public HashSet<GraphMetric> Metrics { get; set; } = new();
         public GraphAxis Axis { get; set; } = GraphAxis.Latitude;
 
