@@ -7,9 +7,9 @@ namespace Plant_Evolution_Simulation.Code
     public class Terrain
     {
         public event Action<int> GenerationStatus_Event;
-        public event Action Stepped;
 
         #region Global Variables
+        public List<Graph> Graphs = new();
         private Tile[,] terrain;
         private double[,,] WeatherTable;
 
@@ -551,7 +551,9 @@ namespace Plant_Evolution_Simulation.Code
                     tile.Update(Day % YearLength / 12 == 0); // update foliage 12 times a year
                 }
             }
-            Stepped?.Invoke();
+
+            for (int i = Graphs.Count - 1; i >= 0; i--)   // backwards: a graph removes itself when its form closes
+                Graphs.Item(i).Update();
         }   
     }
 }

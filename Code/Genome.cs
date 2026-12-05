@@ -1,4 +1,4 @@
-﻿using System; //test
+﻿using System;
 namespace Plant_Evolution_Simulation.Code
 {
     public class Genome

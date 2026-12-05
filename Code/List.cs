@@ -8,13 +8,13 @@ namespace Plant_Evolution_Simulation.Code
 {
     public class List<T>
     {
-        public int length { private set; get; }
+        public int Count { private set; get; }
         private T[] list;
 
         public List()
         {
-            length = 0;
-            list = new T[length];
+            Count = 0;
+            list = new T[Count];
         }
 
         public T[] Array() { return list; }
@@ -23,20 +23,20 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Add(T item)
         {
-            length++;
-            T[] temporaryArray = new T[length];
-            for (int i = 0; i < length - 1; i++)
+            Count++;
+            T[] temporaryArray = new T[Count];
+            for (int i = 0; i < Count - 1; i++)
             {
                 temporaryArray[i] = list[i];
             }
-            temporaryArray[length - 1] = item;
+            temporaryArray[Count - 1] = item;
             list = temporaryArray;
         }
 
         public int[] Find(T element)
         {
             List<int> positions = new List<int>();
-            for (int i = 0; i < length; i++)
+            for (int i = 0; i < Count; i++)
             {
                 if (list[i].Equals(element))
                 {
@@ -48,14 +48,14 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Remove(int pos)
         {
-            length--;
-            for(int i = 0; i < length; i++)
+            Count--;
+            for(int i = 0; i < Count; i++)
             {
                 if (i >= pos)
                     list[i] = list[i + 1];
             }
-            T[] temporaryList = new T[length];
-            for (int i = 0; i < length; i++)
+            T[] temporaryList = new T[Count];
+            for (int i = 0; i < Count; i++)
             {
                 temporaryList[i] = list[i];
             }
