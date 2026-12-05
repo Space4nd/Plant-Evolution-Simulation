@@ -18,7 +18,7 @@ namespace Plant_Evolution_Simulation.Code
         public int Seed;
         private SimplexPerlin Perlin;
 
-        public int AltitudeRange;
+        public int AltitudeRange; //test
         public double AmplitudePercentageChange;
         public double AxialTilt; // in degrees
         public double CloudHumidityCutOff;
