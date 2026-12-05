@@ -55,7 +55,7 @@
             if (updateFoliage)
             {
                 Array.Fill(FoliageDensity, 0);
-                for (int i = 0; i < Plants.length; i++)
+                for (int i = 0; i < Plants.Count; i++)
                 {
                     Plant p = Plants.Item(i);
                     FoliageDensity[(int)Math.Round((p.Height + p.LowestLeaves) / 2)] += p.Width * p.Width / Area;
@@ -69,7 +69,7 @@
                 }
             }
 
-            for (int i = 0; i < Plants.length; i++)
+            for (int i = 0; i < Plants.Count; i++)
             {
                 Plant p = Plants.Item(i);
                 double gap = p.Height - p.LowestLeaves;
