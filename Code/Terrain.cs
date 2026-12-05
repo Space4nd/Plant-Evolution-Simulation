@@ -7,11 +7,11 @@ namespace Plant_Evolution_Simulation.Code
     public class Terrain
     {
         public event Action<int> GenerationStatus_Event;
+        public event Action Stepped;
 
         #region Global Variables
         private Tile[,] terrain;
         private double[,,] WeatherTable;
-        private Graph g = new();
 
         public int Width => Height * 2;
         public int Height;
@@ -40,273 +40,6 @@ namespace Plant_Evolution_Simulation.Code
         public int TotalDays { private set; get; }
         public int Day => (TotalDays - 1) % YearLength + 1; 
         public int Year => (TotalDays - Day) / YearLength;
-        #endregion
-
-
-        #region Graphing
-        public GraphSettings GraphSettings;
-        private bool graphReady; // true once Graph() has created the series
-
-        // Order matters: index i here matches GeneNames[i] and GraphBucket.GeneSum[i]
-        private static readonly GraphMetric[] GeneMetrics =
-        {
-            GraphMetric.Gene_SunlightAbsorption, GraphMetric.Gene_TemperatureOptimal,
-            GraphMetric.Gene_TemperatureRange,   GraphMetric.Gene_WaterOptimal,
-            GraphMetric.Gene_WaterRange,         GraphMetric.Gene_MaxHealth,
-            GraphMetric.Gene_ReproductionStages, GraphMetric.Gene_OffspringMaxAge,
-            GraphMetric.Gene_ReproductionAge
-        };
-
-        private static readonly string[] GeneNames =
-        {
-            "Sunlight Absorption", "Temperature Optimal", "Temperature Range",
-            "Water Optimal", "Water Range", "Max Health",
-            "Reproduction Stages", "Offspring Max Age", "Reproduction Age"
-        };
-
-        private static readonly Color[] GraphPalette =
-        {
-            Color.Firebrick, Color.SteelBlue, Color.ForestGreen, Color.DarkOrange, Color.MediumPurple,
-            Color.Teal, Color.Goldenrod, Color.DeepPink, Color.SaddleBrown, Color.SlateGray,
-            Color.Crimson, Color.DarkCyan, Color.OliveDrab, Color.Indigo, Color.Chocolate, Color.Navy
-        };
-
-        /// <summary>
-        /// Sets up the graph from GraphSettings. Lat/Lon graphs are plotted immediately (one invalidate).
-        /// Time graphs only create the series here; points arrive from Step() via Graph_Sample().
-        /// </summary>
-        public void Graph()
-        {
-            GraphSettings s = GraphSettings;
-            if (s == null)
-                return;
-
-            if (s.Axis == GraphAxis.Time)
-                s.Metrics.Remove(GraphMetric.Altitude); // altitude never changes with time
-            if (s.Step < 1)
-                s.Step = 1;
-            if (s.Metrics.Count == 0)
-                return;
-
-            CreateGraphSeries(s);
-
-            if (s.Axis == GraphAxis.Time)
-            {
-                graphReady = true;
-                return;
-            }
-
-            PlotBuckets(s, CollectSpatial(s), true);
-        }
-
-        public void GraphFlush()
-        {
-            g.Invalidate();
-        }
-
-        private static bool NeedsPlants(GraphSettings s)
-        {
-            return s.Metrics.Any(m => m != GraphMetric.Altitude && m != GraphMetric.Climate);
-        }
-
-        private void CreateGraphSeries(GraphSettings s)
-        {
-            int c = 0;
-            void Add(string name, bool secondary = false)
-            {
-                g.AddSeries(name, SeriesChartType.Line, GraphPalette[c++ % GraphPalette.Length], secondary);
-            }
-
-            if (s.Metrics.Contains(GraphMetric.Altitude)) Add("Altitude");
-            if (s.Metrics.Contains(GraphMetric.Climate))
-            {
-                Add("Temperature");
-                Add("Rainfall", true); // different units, so secondary Y axis
-            }
-            if (s.Metrics.Contains(GraphMetric.PlantCount)) Add("Plant Count");
-            if (s.Metrics.Contains(GraphMetric.PlantHealth)) Add("Avg Health");
-            if (s.Metrics.Contains(GraphMetric.PlantHeight))
-            {
-                Add("Avg Height");
-                Add("Avg Lowest Leaves");
-            }
-            if (s.Metrics.Contains(GraphMetric.PlantWidth)) Add("Avg Width");
-            if (s.Metrics.Contains(GraphMetric.RootDepth)) Add("Avg Root Depth");
-            for (int i = 0; i < GeneMetrics.Length; i++)
-            {
-                if (s.Metrics.Contains(GeneMetrics[i]))
-                    Add(GeneNames[i]);
-            }
-
-            g.AddLegend(); // after all series exist
-        }
-
-        private static IEnumerable<int> GraphRange(int? filter, int size, int step)
-        {
-            if (filter.HasValue)
-            {
-                yield return Math.Clamp(filter.Value, 0, size - 1);
-                yield break;
-            }
-            for (int i = 0; i < size; i += step)
-                yield return i;
-        }
-
-        // Latitude / Longitude axis: one bucket per row / column
-        private List<GraphBucket> CollectSpatial(GraphSettings s)
-        {
-            bool plants = NeedsPlants(s);
-            int? latFilter = s.Axis == GraphAxis.Latitude ? null : s.LatFilter;
-            int? lonFilter = s.Axis == GraphAxis.Longitude ? null : s.LonFilter;
-            Dictionary<int, GraphBucket> buckets = new();
-
-            foreach (int lat in GraphRange(latFilter, Height, s.Step))
-            {
-                foreach (int lon in GraphRange(lonFilter, Width, s.Step))
-                {
-                    Tile tile = terrain[lat, lon];
-                    if (s.LandOnly && tile.Altitude < 0)
-                        continue;
-
-                    int key = s.Axis == GraphAxis.Latitude ? lat : lon;
-                    if (!buckets.TryGetValue(key, out GraphBucket b))
-                    {
-                        b = new GraphBucket { X = s.Axis == GraphAxis.Latitude ? tile.CoordDeg[0] : tile.CoordDeg[1] };
-                        buckets[key] = b;
-                    }
-                    Accumulate(s, b, tile, plants);
-                }
-            }
-
-            return buckets.Values.OrderBy(b => b.X).ToList();
-        }
-
-        // Time axis: called from Step(); one bucket per sampled day
-        private void Graph_Sample()
-        {
-            GraphSettings s = GraphSettings;
-            if (!graphReady || s == null || s.Axis != GraphAxis.Time)
-                return;
-
-            bool plants = NeedsPlants(s);
-            GraphBucket b = new() { X = TotalDays };
-
-            foreach (int lat in GraphRange(s.LatFilter, Height, s.Step))
-            {
-                foreach (int lon in GraphRange(s.LonFilter, Width, s.Step))
-                {
-                    Tile tile = terrain[lat, lon];
-                    if (s.LandOnly && tile.Altitude < 0)
-                        continue;
-                    Accumulate(s, b, tile, plants);
-                }
-            }
-
-            PlotBuckets(s, new[] { b }, false); // no invalidate; GraphFlush() refreshes
-        }
-
-        private static void Accumulate(GraphSettings s, GraphBucket b, Tile tile, bool plants)
-        {
-            b.Tiles++;
-
-            if (s.Metrics.Contains(GraphMetric.Altitude))
-                b.AltSum += tile.Altitude;
-
-            if (s.Metrics.Contains(GraphMetric.Climate))
-            {
-                if (s.Axis == GraphAxis.Time)
-                {
-                    b.TempSum += tile.Temperature;      // live values, sampled at noon
-                    b.RainSum += tile.Precipitation;
-                }
-                else
-                {
-                    b.TempSum += tile.Biotemperature;   // stable yearly values
-                    b.RainSum += tile.PrecipitationAnnual;
-                }
-            }
-
-            if (!plants)
-                return;
-
-            foreach (Plant plant in tile.Plants)
-            {
-                b.Plants++;
-                b.HealthSum += plant.Health;
-                b.HeightSum += plant.Height;
-                b.LowestSum += plant.LowestLeaves;
-                b.WidthSum += plant.Width;
-                b.DepthSum += plant.Depth;
-
-                Genome genes = plant.Genes;
-                b.GeneSum[0] += genes.SunlightAbsorptionEfficiency;
-                b.GeneSum[1] += genes.TemperatureOptimal;
-                b.GeneSum[2] += genes.TemperatureRange;
-                b.GeneSum[3] += genes.WaterOptimal;
-                b.GeneSum[4] += genes.WaterRange;
-                b.GeneSum[5] += genes.MaxHealth;
-                b.GeneSum[6] += genes.ReproductionStages;
-                b.GeneSum[7] += genes.OffspringMaxAge;
-                b.GeneSum[8] += genes.ReproductionAge;
-            }
-        }
-
-        // Builds every point first, then adds them; only the very last point triggers an invalidate.
-        private void PlotBuckets(GraphSettings s, IEnumerable<GraphBucket> buckets, bool invalidate)
-        {
-            List<(string series, double x, double y)> points = new();
-
-            foreach (GraphBucket b in buckets)
-            {
-                if (b.Tiles == 0)
-                    continue;
-
-                if (s.Metrics.Contains(GraphMetric.Altitude))
-                    points.Add(("Altitude", b.X, b.AltSum / b.Tiles));
-
-                if (s.Metrics.Contains(GraphMetric.Climate))
-                {
-                    points.Add(("Temperature", b.X, b.TempSum / b.Tiles));
-                    points.Add(("Rainfall", b.X, b.RainSum / b.Tiles));
-                }
-
-                if (s.Metrics.Contains(GraphMetric.PlantCount))
-                    points.Add(("Plant Count", b.X, b.Plants)); // total, not an average
-
-                if (b.Plants == 0)
-                    continue; // skip plant averages rather than plotting a false 0
-
-                if (s.Metrics.Contains(GraphMetric.PlantHealth))
-                    points.Add(("Avg Health", b.X, b.HealthSum / b.Plants));
-
-                if (s.Metrics.Contains(GraphMetric.PlantHeight))
-                {
-                    points.Add(("Avg Height", b.X, b.HeightSum / b.Plants));
-                    points.Add(("Avg Lowest Leaves", b.X, b.LowestSum / b.Plants));
-                }
-
-                if (s.Metrics.Contains(GraphMetric.PlantWidth))
-                    points.Add(("Avg Width", b.X, b.WidthSum / b.Plants));
-
-                if (s.Metrics.Contains(GraphMetric.RootDepth))
-                    points.Add(("Avg Root Depth", b.X, b.DepthSum / b.Plants));
-
-                for (int i = 0; i < GeneMetrics.Length; i++)
-                {
-                    if (s.Metrics.Contains(GeneMetrics[i]))
-                        points.Add((GeneNames[i], b.X, b.GeneSum[i] / b.Plants));
-                }
-            }
-
-            for (int i = 0; i < points.Count; i++)
-            {
-                var p = points[i];
-                g.AddPoint(p.series, p.x, p.y, invalidate && i == points.Count - 1);
-            }
-
-            if (invalidate && points.Count == 0)
-                g.Invalidate();
-        }
         #endregion
 
         public Terrain()
@@ -796,16 +529,6 @@ namespace Plant_Evolution_Simulation.Code
             }
             return [(int)Math.Round((R+m)*255), (int)Math.Round((G+m) * 255), (int)Math.Round((B+m) * 255)];
         }
-
-        public void Graph()
-        {
-            //g.AddSeries("AltitudeSeries", SeriesChartType.Point, Color.Firebrick);
-            //for (int i = 0; i < Height; i++)
-            //{
-            //    Tile tile = Tile(i, 0);
-            //    g.AddPoint("AltitudeSeries", tile.CoordDeg[0], tile.Altitude, i == Height - 1);
-            //}
-        }
         #endregion
 
         public void Step()
@@ -826,6 +549,7 @@ namespace Plant_Evolution_Simulation.Code
                     tile.Update(Day % YearLength / 12 == 0); // update foliage 12 times a year
                 }
             }
+            Stepped?.Invoke();
         }   
     }
 }
