@@ -6,6 +6,7 @@ namespace Plant_Evolution_Simulation.Code
 {
     public class Terrain
     {
+
         public event Action<int> GenerationStatus_Event;
         public event Action Stepped;
 
@@ -17,7 +18,7 @@ namespace Plant_Evolution_Simulation.Code
         public int Height;
         public int Seed;
         private SimplexPerlin Perlin;
-        public string Directory;
+        private string Directory = "..\\..\\..\\Terrain";
 
         public int AltitudeRange;
         public double AmplitudePercentageChange;
@@ -45,7 +46,6 @@ namespace Plant_Evolution_Simulation.Code
 
         public Terrain(string directory)
         {
-            Directory = directory;
         }
 
         public void Generate()

@@ -8,6 +8,8 @@ namespace Plant_Evolution_Simulation.Code
 {
     public class Offspring
     {
+        public StreamWriter writer;
+
         public Genome Genes { private set; get; }
         public int Age;
         public int Stage;
@@ -21,6 +23,16 @@ namespace Plant_Evolution_Simulation.Code
         public Plant Germinate()
         {
             return new Plant(Genes);
+        }
+
+        private void Save(string Directory)
+        {
+            Directory += "\\Seed.txt";
+            writer = new StreamWriter(Directory);
+
+            writer.WriteLine(Genes);
+            writer.WriteLine(Age);
+            writer.WriteLine(Stage);
         }
     }
 }

@@ -109,5 +109,10 @@
             StrengthTrunk = ActiveEnergy;
             ActiveEnergy = 0;
         }
+        
+        private void Save(string Directory)
+        {
+
+        }
     }
 }

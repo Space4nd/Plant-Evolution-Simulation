@@ -1,8 +1,10 @@
-﻿using System; //test
+﻿using System;
 namespace Plant_Evolution_Simulation.Code
 {
     public class Genome
     {
+        public StreamWriter writer;
+
         public string Genes { private set; get; }
         public double SunlightAbsorptionEfficiency { private set; get; }
         public double TemperatureOptimal { private set; get; }
@@ -23,6 +25,27 @@ namespace Plant_Evolution_Simulation.Code
         public Genome(string genes)
         {
             Genes = genes;
+        }
+
+        public void Save(string Directory)
+        {
+            Directory += "\\Genome.txt";
+            writer = new StreamWriter(Directory);
+
+            writer.WriteLine(Genes);
+            writer.WriteLine(SunlightAbsorptionEfficiency);
+            writer.WriteLine(TemperatureOptimal);
+            writer.WriteLine(TemperatureRange);
+            writer.WriteLine(WaterOptimal);
+            writer.WriteLine(WaterRange);
+            writer.WriteLine(MaxHealth);
+            writer.WriteLine(ReproductionStages);
+            writer.WriteLine(OffspringMaxAge);
+            writer.WriteLine(ReproductionAge);
+            writer.WriteLine(PriorityHealth);
+            writer.WriteLine(PriorityReproduction);
+            writer.WriteLine(PriorityStore);
+            writer.WriteLine(PriorityGrowth);
         }
     }
 }
