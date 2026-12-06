@@ -29,7 +29,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
             if (sender is Button button && button.Text == "Create!")
             {
                 Directory = new($"..\\..\\..\\Saves\\Save_{SaveFolder}");
-                t = new(Directory.FullName + "\\Terrain");
+                t = new(new DirectoryInfo(Path.Combine(Directory.FullName, "Terrain")));
                 buttonTab1.Height = 31;
                 buttonTab2.Height = 31;
                 buttonTab3.Height = 31;
@@ -70,7 +70,6 @@ namespace Plant_Evolution_Simulation.Code.Screens
             else
             {
                 Directory.Create();
-                Directory.CreateSubdirectory("Terrain");
                 Directory.CreateSubdirectory("Data");
                 Directory.CreateSubdirectory("Images");
                 NewTerrainEvent.Invoke(t);
@@ -210,7 +209,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
                 switch (b.Name[b.Name.Length - 1])
                 {
                     case '1':
-                        trackBar1.Value = 180;
+                        trackBar1.Value = 90;
                         trackBar2.Value = 19500;
                         trackBar3.Value = 11000;
                         trackBar3.Maximum = 30000;

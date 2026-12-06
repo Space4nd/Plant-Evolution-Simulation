@@ -185,7 +185,7 @@ namespace Plant_Evolution_Simulation
                     break;
 
                 case TrackBar:
-                    c.BackColor = BgSurface[LightDark];
+                    c.BackColor = c.Parent.BackColor;
                     break;
 
                 default:

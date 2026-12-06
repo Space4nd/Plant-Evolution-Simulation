@@ -1,9 +1,11 @@
 ﻿using LibNoise.Modifier;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Plant_Evolution_Simulation.Code
 {
-    public enum Metrics
+    public enum GraphMetrics
     {
         Altitude,                   // Latitude / Longitude axis only
         Climate,                    // 2 series: Temperature + Rainfall (rainfall on secondary Y axis)
@@ -27,12 +29,14 @@ namespace Plant_Evolution_Simulation.Code
 
     public class Graph
     {
+        private Form Form;
         private Chart chart;
-
+        public string Name;
         private Terrain Terrain;
         private double[] sums;     // running totals for one x value (1 or 2 series)
+        bool Closing = false;
 
-        public Metrics Metric;
+        public GraphMetrics Metric;
         public GraphAxis Axis;
         public int Step;           // Lat/Lon: every Nth row/col. Time: every Nth day
         public int? LatFilter;      // only this row (ignored when Axis == Latitude)
@@ -40,7 +44,7 @@ namespace Plant_Evolution_Simulation.Code
 
         /// Creates a graph window measuring one metric. Latitude/Longitude graphs are plotted immediately
         /// (create them after Terrain.Generate()). Time graphs register with the terrain and are fed from Terrain.Step().
-        public Graph(Terrain terrain, Metrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null)
+        public Graph(Terrain terrain, GraphMetrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null)
         {
             Application.EnableVisualStyles();
             chart = new Chart { Dock = DockStyle.Fill };
@@ -52,14 +56,15 @@ namespace Plant_Evolution_Simulation.Code
             Step = Math.Max(step, 1);
             LatFilter = latFilter;
             LonFilter = lonFilter;
+            Name = $"{Metric} vs {Axis}";
 
             switch (metric)
             {
-                case Metrics.Climate:
+                case GraphMetrics.Climate:
                     AddSeries("Temperature", SeriesChartType.Line, Color.Firebrick);
                     AddSeries("Rainfall", SeriesChartType.Line, Color.SteelBlue, true);
                     break;
-                case Metrics.PlantHeight:
+                case GraphMetrics.PlantHeight:
                     AddSeries("Avg Height", SeriesChartType.Line, Color.ForestGreen);
                     AddSeries("Avg Lowest Leaves", SeriesChartType.Line, Color.DarkOrange);
                     break;
@@ -69,8 +74,6 @@ namespace Plant_Evolution_Simulation.Code
             }
             sums = new double[chart.Series.Count];
             AddLegend();
-
-            terrain.Graphs.Add(this);
 
             if (axis != GraphAxis.Time)
                 PlotSpatial();
@@ -89,7 +92,7 @@ namespace Plant_Evolution_Simulation.Code
                 return;
 
             for (int j = 0; j < sums.Length; j++)
-                AddPoint(j, Terrain.TotalDays, Metric == Metrics.PlantCount ? sums[j] : sums[j] / count);
+                AddPoint(j, Terrain.TotalDays, Metric == GraphMetrics.PlantCount ? sums[j] : sums[j] / count);
             chart.Invalidate();
         }
 
@@ -109,7 +112,7 @@ namespace Plant_Evolution_Simulation.Code
                             continue;
 
                         for (int j = 0; j < sums.Length; j++)
-                            AddPoint(j, tile.CoordDeg[0], Metric == Metrics.PlantCount ? sums[j] : sums[j] / count);
+                            AddPoint(j, tile.CoordDeg[0], Metric == GraphMetrics.PlantCount ? sums[j] : sums[j] / count);
                     }
                 }
             }
@@ -127,7 +130,7 @@ namespace Plant_Evolution_Simulation.Code
                             continue;
 
                         for (int j = 0; j < sums.Length; j++)
-                            AddPoint(j, tile.CoordDeg[1], Metric == Metrics.PlantCount ? sums[j] : sums[j] / count);
+                            AddPoint(j, tile.CoordDeg[1], Metric == GraphMetrics.PlantCount ? sums[j] : sums[j] / count);
                     }
                 }
             }
@@ -139,15 +142,15 @@ namespace Plant_Evolution_Simulation.Code
             int count = 0;
             switch (Metric)
             {
-                case Metrics.Altitude:
+                case GraphMetrics.Altitude:
                     sums[0] += tile.Altitude;
                     return 1;
-                case Metrics.Climate:
+                case GraphMetrics.Climate:
                     bool live = Axis == GraphAxis.Time; // live values over time, stable yearly values otherwise
                     sums[0] += live ? tile.Temperature : tile.Biotemperature;
                     sums[1] += live ? tile.Precipitation : tile.PrecipitationAnnual;
                     return 1;
-                case Metrics.PlantCount:
+                case GraphMetrics.PlantCount:
                     sums[0] += tile.Plants.Count;
                     return 1;
             } // Tile stats
@@ -157,44 +160,44 @@ namespace Plant_Evolution_Simulation.Code
                 count++;
                 switch (Metric)
                 {
-                    case Metrics.PlantHealth: 
+                    case GraphMetrics.PlantHealth: 
                         sums[0] += plant.Health; 
                         break;
-                    case Metrics.PlantHeight:
+                    case GraphMetrics.PlantHeight:
                         sums[0] += plant.Height;
                         sums[1] += plant.LowestLeaves;
                         break;
-                    case Metrics.PlantWidth: 
+                    case GraphMetrics.PlantWidth: 
                         sums[0] += plant.Width; 
                         break;
-                    case Metrics.RootDepth: 
+                    case GraphMetrics.RootDepth: 
                         sums[0] += plant.Depth; 
                         break;
-                    case Metrics.Gene_SunlightAbsorption:
+                    case GraphMetrics.Gene_SunlightAbsorption:
                         sums[0] += plant.Genes.SunlightAbsorptionEfficiency;
                         break;
-                    case Metrics.Gene_TemperatureOptimal:
+                    case GraphMetrics.Gene_TemperatureOptimal:
                         sums[0] += plant.Genes.TemperatureOptimal;
                         break;
-                    case Metrics.Gene_TemperatureRange:
+                    case GraphMetrics.Gene_TemperatureRange:
                         sums[0] += plant.Genes.TemperatureRange;
                         break;
-                    case Metrics.Gene_WaterOptimal:
+                    case GraphMetrics.Gene_WaterOptimal:
                         sums[0] += plant.Genes.WaterOptimal;
                         break;
-                    case Metrics.Gene_WaterRange:
+                    case GraphMetrics.Gene_WaterRange:
                         sums[0] += plant.Genes.WaterRange;
                         break;
-                    case Metrics.Gene_MaxHealth:
+                    case GraphMetrics.Gene_MaxHealth:
                         sums[0] += plant.Genes.MaxHealth;
                         break;
-                    case Metrics.Gene_ReproductionStages:
+                    case GraphMetrics.Gene_ReproductionStages:
                         sums[0] += plant.Genes.ReproductionStages;
                         break;
-                    case Metrics.Gene_OffspringMaxAge:
+                    case GraphMetrics.Gene_OffspringMaxAge:
                         sums[0] += plant.Genes.OffspringMaxAge;
                         break;
-                    case Metrics.Gene_ReproductionAge:
+                    case GraphMetrics.Gene_ReproductionAge:
                         sums[0] += plant.Genes.ReproductionAge;
                         break;
                 }
@@ -279,14 +282,32 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Show()
         {
-            Form form = new()
+            if (Form is null)
             {
-                Width = 800,
-                Height = 450,
-                Text = $"{Metric} vs {Axis}"
-            };
-            form.Controls.Add(chart);
-            form.Show();
+                Form = new() { Width = 800, Height = 450, Text = Name };
+                Form.Controls.Add(chart);
+                Form.FormClosing += FormClosing;
+            }
+            Form.Show();
+            if (Form.WindowState == FormWindowState.Minimized)
+                Form.WindowState = FormWindowState.Normal;
+            Form.BringToFront();
+        }
+
+        private void FormClosing(Object sender, EventArgs e)
+        {
+            if (!Closing && (e as FormClosingEventArgs).CloseReason == CloseReason.UserClosing)
+            {
+                (e as FormClosingEventArgs).Cancel = true;    // keep the chart alive so Load Graph can reopen it
+                Form.Hide();
+            }
+        }
+
+        public void Close() // for Delete Graph
+        {
+            Closing = true;
+            Form?.Close();
+            chart.Dispose();
         }
     }
 }

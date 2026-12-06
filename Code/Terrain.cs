@@ -1,5 +1,6 @@
 ﻿using LibNoise.Primitive;
 using Microsoft.VisualBasic.Logging;
+using System.Diagnostics;
 using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Plant_Evolution_Simulation.Code
@@ -18,7 +19,7 @@ namespace Plant_Evolution_Simulation.Code
         public int Height;
         public int Seed;
         private SimplexPerlin Perlin;
-        private string Directory;
+        public DirectoryInfo Directory;
 
         public int AltitudeRange;
         public double AmplitudePercentageChange;
@@ -44,7 +45,7 @@ namespace Plant_Evolution_Simulation.Code
         public int Year => (TotalDays - Day) / YearLength;
         #endregion
 
-        public Terrain(string directory)
+        public Terrain(DirectoryInfo directory)
         {
             Directory = directory;
         }
@@ -117,7 +118,7 @@ namespace Plant_Evolution_Simulation.Code
             {
                 for (int lon = 0; lon < Width; lon++)
                 {
-                    terrain[lat, lon] = new Tile($"{directory}\\Tile_{lat}_{lon}", (0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
+                    terrain[lat, lon] = new Tile(Directory.CreateSubdirectory($"{lat.ToString("D3")}_{lon.ToString("D3")}"), (0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
 
                     double altitude = GetNoise(terrain[lat, lon], 8, 0, 0, 0);
                     maxAltitude = Math.Max(maxAltitude, altitude);
@@ -340,9 +341,10 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            string name = Directory + $"..\\Images\\Altitude_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
-            if (!File.Exists(name))
-                bitmap.Save(name);
+            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Altitude_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            if (!File.Exists(path.FullName))
+                bitmap.Save(path.FullName);
+            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
         }
 
         public void Image_Temperature(bool includeOceans)
@@ -381,9 +383,10 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            string name = Directory + $"..\\Images\\Temperature_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
-            if (!File.Exists(name))
-                bitmap.Save(name);
+            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Temperature_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            if (!File.Exists(path.FullName))
+                bitmap.Save(path.FullName);
+            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
         }
 
         public void Image_Cloud()
@@ -410,9 +413,10 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            string name = Directory + $"..\\Images\\Cloud_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
-            if (!File.Exists(name))
-                bitmap.Save(name);
+            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Cloud_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            if (!File.Exists(path.FullName))
+                bitmap.Save(path.FullName);
+            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
         }
 
         public void Image_Biome()
@@ -434,9 +438,10 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            string name = Directory + $"..\\Images\\Biome_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
-            if (!File.Exists(name))
-                bitmap.Save(name);
+            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Biome_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            if (!File.Exists(path.FullName))
+                bitmap.Save(path.FullName);
+            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
         }
 
         private Biome CompareBiome(int Altitude, double Biotemperature, double PrecipitationAnnual)
@@ -529,7 +534,7 @@ namespace Plant_Evolution_Simulation.Code
                 }
             }
 
-            for (int i = Graphs.Count - 1; i >= 0; i--)   // backwards: a graph removes itself when its form closes
+            for (int i = 0; i < Graphs.Count; i++)
                 Graphs.Item(i).Update();
         }   
 
