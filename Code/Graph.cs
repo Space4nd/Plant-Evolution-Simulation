@@ -1,4 +1,5 @@
-﻿using System.Windows.Forms.DataVisualization.Charting;
+﻿using LibNoise.Modifier;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Plant_Evolution_Simulation.Code
 {
@@ -36,33 +37,21 @@ namespace Plant_Evolution_Simulation.Code
         public int Step;           // Lat/Lon: every Nth row/col. Time: every Nth day
         public int? LatFilter;      // only this row (ignored when Axis == Latitude)
         public int? LonFilter;      // only this col (ignored when Axis == Longitude)
-        public bool LandOnly;
 
         /// Creates a graph window measuring one metric. Latitude/Longitude graphs are plotted immediately
         /// (create them after Terrain.Generate()). Time graphs register with the terrain and are fed from Terrain.Step().
-        public Graph(Terrain terrain, Metrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null, bool landOnly = false)
+        public Graph(Terrain terrain, Metrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null)
         {
+            Application.EnableVisualStyles();
+            chart = new Chart { Dock = DockStyle.Fill };
+            chart.ChartAreas.Add(new ChartArea("default"));
+
             Terrain = terrain;
             Metric = metric;
             Axis = axis;
             Step = Math.Max(step, 1);
             LatFilter = latFilter;
             LonFilter = lonFilter;
-            LandOnly = landOnly;
-
-            Application.EnableVisualStyles();
-            chart = new Chart { Dock = DockStyle.Fill };
-            chart.ChartAreas.Add(new ChartArea("default"));
-
-            Form form = new()
-            {
-                Width = 800,
-                Height = 450,
-                Text = $"{metric} vs {axis}"
-            };
-            form.Controls.Add(chart);
-            form.FormClosed += (sender, e) => terrain.Graphs.Remove(this);
-            form.Show();
 
             switch (metric)
             {
@@ -93,8 +82,6 @@ namespace Plant_Evolution_Simulation.Code
                 return;
 
             Tile tile = Terrain.Tile(LatFilter.Value, LonFilter.Value);
-            if (LandOnly && tile.Altitude < 0)
-                return;
 
             Array.Clear(sums, 0, sums.Length);
             int count = Accumulate(tile);
@@ -116,8 +103,6 @@ namespace Plant_Evolution_Simulation.Code
                     {
                         Array.Clear(sums, 0, sums.Length);
                         Tile tile = Terrain.Tile(i, LonFilter.Value);
-                        if (LandOnly && tile.Altitude < 0)
-                            continue;
 
                         int count = Accumulate(tile);
                         if (count == 0) // only 0 if measuring plants and no plants to measure
@@ -136,8 +121,6 @@ namespace Plant_Evolution_Simulation.Code
                     {
                         Array.Clear(sums, 0, sums.Length);
                         Tile tile = Terrain.Tile(LatFilter.Value, i);
-                        if (LandOnly && tile.Altitude < 0)
-                            continue;
 
                         int count = Accumulate(tile);
                         if (count == 0) // only 0 if measuring plants and no plants to measure
@@ -292,6 +275,18 @@ namespace Plant_Evolution_Simulation.Code
             {
                 series.Legend = "Legend";
             }
+        }
+
+        public void Show()
+        {
+            Form form = new()
+            {
+                Width = 800,
+                Height = 450,
+                Text = $"{Metric} vs {Axis}"
+            };
+            form.Controls.Add(chart);
+            form.Show();
         }
     }
 }
