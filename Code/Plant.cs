@@ -110,9 +110,17 @@
             ActiveEnergy = 0;
         }
         
-        private void Save(string Directory)
+        private void Save(Tile tile, int lon, int lat)
         {
+            string Directory = $"..\\..\\..\\Terrain\\Tiles_{lon}_{lat}";
 
+            for (int i = 0; i < tile.Plants.Count;  i++)
+            {
+                if (Directory + $"\\Plant_{i}" == null)
+                {
+
+                }
+            }
         }
     }
 }
