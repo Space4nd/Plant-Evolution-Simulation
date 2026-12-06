@@ -52,7 +52,7 @@ namespace Plant_Evolution_Simulation
                 int index = button.Name[10] - 48;
                 if (button.Text == "+")
                 {
-                    (Parent as MainForm).SwitchScreen(new NewSaveScreen($"..\\..\\..\\Saves\\Save_{index}"));
+                    (Parent as MainForm).SwitchScreen(new NewSaveScreen(index));
                 }
                 else
                 {

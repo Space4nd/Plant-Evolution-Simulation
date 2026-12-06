@@ -97,6 +97,7 @@
             buttonImageCreate.TabIndex = 14;
             buttonImageCreate.Text = "Create";
             buttonImageCreate.UseVisualStyleBackColor = true;
+            buttonImageCreate.Click += ButtonImageCreate_Click;
             // 
             // button2
             // 

@@ -1,24 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+﻿using System.IO;
 
 namespace Plant_Evolution_Simulation.Code.Screens
 {
     public partial class NewSaveScreen : UserControl
     {
-        private string Directory;
         public event Action<Terrain> NewTerrainEvent;
-        private Terrain t = new("..\\..\\..\\Saves\\Save_1\\Terrain");
+        private Terrain t;
+        private DirectoryInfo Directory;
+        private int SaveFolder;
 
-        public NewSaveScreen(string directory)
+        public NewSaveScreen(int saveFolder)
         {
-            Directory = directory; // file path for terrain
+            SaveFolder = saveFolder;
             InitializeComponent();
             this.Paint += new PaintEventHandler(StartPaint);
             textBoxSeed.Text = $"{new Random().Next(-32768, 32767)}";
@@ -35,6 +28,8 @@ namespace Plant_Evolution_Simulation.Code.Screens
         {
             if (sender is Button button && button.Text == "Create!")
             {
+                Directory = new($"..\\..\\..\\Saves\\Save_{SaveFolder}");
+                t = new(Directory.FullName + "\\Terrain");
                 buttonTab1.Height = 31;
                 buttonTab2.Height = 31;
                 buttonTab3.Height = 31;
@@ -73,7 +68,13 @@ namespace Plant_Evolution_Simulation.Code.Screens
                 buttonTab4.Enabled = true;
             }
             else
+            {
+                Directory.Create();
+                Directory.CreateSubdirectory("Terrain");
+                Directory.CreateSubdirectory("Data");
+                Directory.CreateSubdirectory("Images");
                 NewTerrainEvent.Invoke(t);
+            }
         }
 
         private void GenerationStatusChanged(int status)

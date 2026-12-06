@@ -18,7 +18,7 @@ namespace Plant_Evolution_Simulation.Code
         public int Height;
         public int Seed;
         private SimplexPerlin Perlin;
-        private string Directory = "..\\..\\..\\Terrain";
+        private string Directory;
 
         public int AltitudeRange;
         public double AmplitudePercentageChange;
@@ -46,6 +46,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public Terrain(string directory)
         {
+            Directory = directory;
         }
 
         public void Generate()
@@ -309,7 +310,7 @@ namespace Plant_Evolution_Simulation.Code
         }
 
         #region Images
-        public Bitmap Image_Altitude(bool includeOceans)
+        public void Image_Altitude(bool includeOceans)
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
             for (int longitude = 0; longitude < Width; longitude++)
@@ -339,12 +340,13 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            return bitmap;
+            string name = Directory + $"..\\Images\\Altitude_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
+            if (!File.Exists(name))
+                bitmap.Save(name);
         }
 
-        public Bitmap Image_Temperature(bool includeOceans)
+        public void Image_Temperature(bool includeOceans)
         {
-            Graphs.Add(new Graph(this, Metrics.Climate, GraphAxis.Latitude, 5, null, 180));
             var bitmap = new Bitmap(Width * 3, Height * 3);
             double maxTemp = 0;
             double minTemp = 0;
@@ -379,10 +381,12 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            return bitmap;
+            string name = Directory + $"..\\Images\\Temperature_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
+            if (!File.Exists(name))
+                bitmap.Save(name);
         }
 
-        public Bitmap Image_Cloud()
+        public void Image_Cloud()
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
 
@@ -406,10 +410,12 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            return bitmap;
+            string name = Directory + $"..\\Images\\Cloud_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
+            if (!File.Exists(name))
+                bitmap.Save(name);
         }
 
-        public Bitmap Image_Biome()
+        public void Image_Biome()
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
 
@@ -428,7 +434,9 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            return bitmap;
+            string name = Directory + $"..\\Images\\Biome_{Year.ToString("D3")}/{Day.ToString("D3")}/{(IsNoon ? "Day" : "Night")}";
+            if (!File.Exists(name))
+                bitmap.Save(name);
         }
 
         private Biome CompareBiome(int Altitude, double Biotemperature, double PrecipitationAnnual)
