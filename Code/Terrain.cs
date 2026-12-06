@@ -1,6 +1,7 @@
 ﻿using LibNoise.Primitive;
 using Microsoft.VisualBasic.Logging;
 using System.Diagnostics;
+using System.IO;
 using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Plant_Evolution_Simulation.Code
@@ -11,15 +12,17 @@ namespace Plant_Evolution_Simulation.Code
         public event Action<int> GenerationStatus_Event;
 
         #region Global Variables
+        private SimplexPerlin Perlin;
+        public DirectoryInfo Directory;
+
         public List<Graph> Graphs = new();
         public Tile[,] terrain;
+
         private double[,,] WeatherTable;
 
         public int Width => Height * 2;
         public int Height;
         public int Seed;
-        private SimplexPerlin Perlin;
-        public DirectoryInfo Directory;
 
         public int AltitudeRange;
         public double AmplitudePercentageChange;
@@ -81,6 +84,15 @@ namespace Plant_Evolution_Simulation.Code
                 }
                 Step();
             }// simulate one full year to decide biomes
+            for (int row = 0; row < Height; row++)
+            {
+                for (int col = 0; col < Width; col++)
+                {
+                    Genome genome = new ();
+                    genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"));
+                    terrain[row, col].Germinate(new Plant(genome));
+                }
+            }
             GenerationStatus_Event.Invoke(5);
         }
 
@@ -538,9 +550,70 @@ namespace Plant_Evolution_Simulation.Code
                 Graphs.Item(i).Update();
         }   
 
-        private void Save()
+        public void Save()
         {
+            DirectoryInfo subDirectory = Directory.CreateSubdirectory("Terrain");
+            using (StreamWriter sw = new StreamWriter(Path.Combine(subDirectory.FullName, "Terrain.txt"), false))
+            {
+                sw.WriteLine(Height);
+                sw.WriteLine(Seed);
+                sw.WriteLine(AltitudeRange);
+                sw.WriteLine(AmplitudePercentageChange);
+                sw.WriteLine(AxialTilt);
+                sw.WriteLine(CloudHumidityCutOff);
+                sw.WriteLine(DayOffset);
+                sw.WriteLine(EarthSunDist);
+                sw.WriteLine(FrequencyInitial);
+                sw.WriteLine(FrequencyPercentageChange);
+                sw.WriteLine(HumidityBaseline);
+                sw.WriteLine(HumidityDistanceLimit);
+                sw.WriteLine(PrecipitationMax);
+                sw.WriteLine(RainHumidityCutOff);
+                sw.WriteLine(SeaLevel);
+                sw.WriteLine(SolarConstant);
+                sw.WriteLine(TemperatureAvg);
+                sw.WriteLine(TemperatureRange);
+                sw.WriteLine(YearLength);
+                sw.WriteLine(IsNoon);
+                sw.WriteLine(TotalDays);
+            }
+            using (StreamWriter sw = new StreamWriter(Path.Combine(subDirectory.FullName, "WeatherTable.txt"), false))
+            {
+                int x = WeatherTable.GetLength(0);
+                int y = WeatherTable.GetLength(1);
+                int z = WeatherTable.GetLength(2);
 
+                // Write dimensions
+                sw.WriteLine($"{x} {y} {z}");
+
+                // Write values
+                for (int i = 0; i < x; i++)
+                {
+                    for (int j = 0; j < y; j++)
+                    {
+                        for (int k = 0; k < z; k++)
+                        {
+                            sw.WriteLine(WeatherTable[i, j, k]);
+                        }
+                    }
+                }
+            }
+            for (int i = 0; i < Height; i++)
+            {
+                for (int j = 0; j < Width; j++)
+                {
+                    terrain[i, j].Save(subDirectory.CreateSubdirectory($"Tile_{i.ToString("D3")}_{j.ToString("D3")}"));
+                }
+            }
+            subDirectory = Directory.CreateSubdirectory("Graphs");
+            foreach (Graph g in Graphs.Array())
+            {
+                g.Save(subDirectory.CreateSubdirectory(g.Name));
+            }
+        }
+
+        public void Load()
+        {
         }
     }
 }

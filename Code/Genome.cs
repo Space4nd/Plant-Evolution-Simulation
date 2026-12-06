@@ -4,9 +4,6 @@ namespace Plant_Evolution_Simulation.Code
 {
     public class Genome
     {
-        public StreamWriter writer;
-
-        public string Genes { private set; get; }
         public double SunlightAbsorptionEfficiency { private set; get; }
         public double TemperatureOptimal { private set; get; }
         public int TemperatureRange { private set; get; }
@@ -21,37 +18,52 @@ namespace Plant_Evolution_Simulation.Code
         public double PriorityHealth { private set; get; } // More energy for healing // less energy for other things
         public double PriorityReproduction { private set; get; } // More energy for reproduction = more offspring // Less energy for other things
         public double PriorityStore { private set; get; } // More active energy for later use // less Energy for current growth
-        public double[] PriorityGrowth { private set; get; } // More energy for stronger Shoots/Roots // Less energy for counterpart and trunk
+        public double PriorityGrowthShoots { private set; get; } // More energy for stronger Shoots // Less energy for other
+        public double PriorityGrowthRoots { private set; get; } // More energy for stronger Roots // Less energy for trunk
 
-        public Genome(string genes)
+        public Genome()
         {
-            Genes = genes;
         }
 
-        public void Save(string directory)
+        public void Load(DirectoryInfo directory)
         {
-            directory += "\\Genome.txt";
-            writer = new StreamWriter(directory);
-
-            using (writer)
+            using (StreamReader sr = new(directory.FullName))
             {
-                System.IO.Directory.CreateDirectory(directory);
+                SunlightAbsorptionEfficiency = Convert.ToDouble(sr.ReadLine());
+                TemperatureOptimal = Convert.ToDouble(sr.ReadLine());
+                TemperatureRange = Convert.ToInt16(sr.ReadLine());
+                WaterOptimal = Convert.ToDouble(sr.ReadLine());
+                WaterRange = Convert.ToInt16(sr.ReadLine());
+                MaxHealth = Convert.ToDouble(sr.ReadLine());
+                ReproductionStages = Convert.ToInt16(sr.ReadLine());
+                OffspringMaxAge = Convert.ToInt16(sr.ReadLine());
+                ReproductionAge = Convert.ToInt16(sr.ReadLine());
+                PriorityHealth = Convert.ToDouble(sr.ReadLine());
+                PriorityReproduction = Convert.ToDouble(sr.ReadLine());
+                PriorityStore = Convert.ToInt16(sr.ReadLine());
+                PriorityGrowthShoots = Convert.ToInt16(sr.ReadLine());
+                PriorityGrowthRoots = Convert.ToInt16(sr.ReadLine());
             }
+        }
 
-            writer.WriteLine(Genes);
-            writer.WriteLine(SunlightAbsorptionEfficiency);
-            writer.WriteLine(TemperatureOptimal);
-            writer.WriteLine(TemperatureRange);
-            writer.WriteLine(WaterOptimal);
-            writer.WriteLine(WaterRange);
-            writer.WriteLine(MaxHealth);
-            writer.WriteLine(ReproductionStages);
-            writer.WriteLine(OffspringMaxAge);
-            writer.WriteLine(ReproductionAge);
-            writer.WriteLine(PriorityHealth);
-            writer.WriteLine(PriorityReproduction);
-            writer.WriteLine(PriorityStore);
-            writer.WriteLine(PriorityGrowth);
+        public void Save(DirectoryInfo directory)
+        {
+            using (StreamWriter sw = new StreamWriter(directory.FullName, false))
+            {
+                sw.WriteLine(SunlightAbsorptionEfficiency);
+                sw.WriteLine(TemperatureOptimal);
+                sw.WriteLine(TemperatureRange);
+                sw.WriteLine(WaterOptimal);
+                sw.WriteLine(WaterRange);
+                sw.WriteLine(MaxHealth);
+                sw.WriteLine(ReproductionStages);
+                sw.WriteLine(OffspringMaxAge);
+                sw.WriteLine(ReproductionAge);
+                sw.WriteLine(PriorityHealth);
+                sw.WriteLine(PriorityReproduction);
+                sw.WriteLine(PriorityStore);
+                sw.WriteLine(PriorityGrowthShoots);
+            }
         }
     }
 }

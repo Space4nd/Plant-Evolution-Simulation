@@ -15,8 +15,9 @@ namespace Plant_Evolution_Simulation.Code
         public int Stage;
         public int Points => Age * Stage / 10;
 
-        public Offspring(string genes)
+        public Offspring(Genome genes)
         {
+            Genes = genes;
             // Add mutation here
         }
 
@@ -25,21 +26,14 @@ namespace Plant_Evolution_Simulation.Code
             return new Plant(Genes);
         }
 
-        public void Save(string directory)
+        public void Save(DirectoryInfo directory)
         {
-            directory += "\\Seed.txt";
-            writer = new StreamWriter(directory);
-
-            using (writer)
+            using (StreamWriter sw = new StreamWriter(Path.Combine(directory.FullName, "Seed.txt"), false))
             {
-                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(directory));
+                sw.WriteLine(Age);
+                sw.WriteLine(Stage);
             }
-
-            Genes.Save(directory);
-
-            writer.WriteLine(Genes);
-            writer.WriteLine(Age);
-            writer.WriteLine(Stage);
+            Genes.Save(new DirectoryInfo(Path.Combine(directory.FullName, "Genes.txt")));
         }
     }
 }

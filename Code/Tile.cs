@@ -2,11 +2,12 @@
 {
     public class Tile
     {
+        public DirectoryInfo Directory;
+        public Biome Biome; // not saved to file
+
         public double[] CoordDeg = new double[2];
-        public double[] CoodRad = new double[2];
         public double[] Position = new double[3];
         public double Area;
-        public DirectoryInfo Directory;
 
         public List<Plant> Plants = new();
         public double[] FoliageDensity = new double[80]; // percent sunlight that reaches each layer
@@ -15,7 +16,6 @@
         public double AirDensity { private set; get; }
         public int Altitude; // above sea level
         public double Albedo; // "reflectiveness" of the surface
-        public Biome Biome;
         public double BiotemperatureNoon; // temporarily store temperature at noon
         public double BiotemperatureSum; // Stores the sum of Biotemperatures
         public double Biotemperature;
@@ -35,11 +35,9 @@
             Directory = directory;
             CoordDeg[0] = latitude;
             CoordDeg[1] = longitude;
-            CoodRad[0] = latitude * Math.PI / 180;
-            CoodRad[1] = longitude * Math.PI / 180;
             double z = (latitude / 90);
-            Position[0] = Math.Sqrt(1 - (z * z)) * Math.Cos(CoodRad[1]);
-            Position[1] = Math.Sqrt(1 - (z * z)) * Math.Sin(CoodRad[1]);
+            Position[0] = Math.Sqrt(1 - (z * z)) * Math.Cos(latitude * Math.PI / 180);
+            Position[1] = Math.Sqrt(1 - (z * z)) * Math.Sin(longitude * Math.PI / 180);
             Position[2] = z;
             Area = earthRadius * earthRadius * deltaLatitude * Math.Abs(Math.Sin(2 * deltaLatitude) - Math.Sin(deltaLatitude));
 
@@ -82,56 +80,56 @@
 
         public void Germinate(Plant plant)
         {
-
+            Plants.Add(plant);
+            plant.Germinate += Germinate;
         }
 
-        public void Save(Terrain terrainInstance, string directory, int height)
+        public void Save(DirectoryInfo directory)
         {
-            StreamWriter writer = new StreamWriter(directory);
-            string tileDirectory = directory;
-
-            for (int i = 0; i < (height * 2) * height; i++)
+            using (StreamWriter sw = new StreamWriter(Path.Combine(directory.FullName, "Tile.txt"), false))
             {
-                int lat = i / (height * 2);
-                int lon = i % (height * 2);
-                Tile tile = terrainInstance.terrain[lat, lon];
-
-                tileDirectory = directory + $"\\Tile_{lat}_{lon}";
-                using (writer)
+                sw.WriteLine(CoordDeg[0]);
+                sw.WriteLine(CoordDeg[1]);
+                sw.WriteLine(Position[0]);
+                sw.WriteLine(Position[1]);
+                sw.WriteLine(Position[2]);
+                sw.WriteLine(Area);
+                sw.WriteLine(AirDensity);
+                sw.WriteLine(Altitude);
+                sw.WriteLine(Albedo);
+                sw.WriteLine(BiotemperatureNoon);
+                sw.WriteLine(BiotemperatureSum);
+                sw.WriteLine(Biotemperature);
+                sw.WriteLine(CloudCoverage);
+                sw.WriteLine(DaylightHours);
+                sw.WriteLine(DistanceToWater);
+                sw.WriteLine(Humidity);
+                sw.WriteLine(Precipitation);
+                sw.WriteLine(PrecipitationAnnual);
+                sw.WriteLine(PrecipitationSum);
+                sw.WriteLine(Sunlight);
+                sw.WriteLine(Temperature);
+                sw.WriteLine(WaterPotential);
+            }
+            using (StreamWriter sw = new StreamWriter(Path.Combine(directory.FullName, "FoliageDensity.txt"), false))
+            {
+                foreach (double value in FoliageDensity)
                 {
-                    System.IO.Directory.CreateDirectory(tileDirectory);
+                    sw.WriteLine(value);
                 }
-
-                writer = new StreamWriter(tileDirectory);
-                System.IO.Directory.CreateDirectory(tileDirectory + "\\Tile.txt");
-
-                writer.WriteLine(CoordDeg);
-                writer.WriteLine(CoodRad);
-                writer.WriteLine(Position);
-                writer.WriteLine(Area);
-                writer.WriteLine(FoliageDensity);
-                writer.WriteLine(GroundWater);
-                writer.WriteLine(AirDensity);
-                writer.WriteLine(Albedo);
-                writer.WriteLine(Biome);
-                writer.WriteLine(BiotemperatureNoon);
-                writer.WriteLine(BiotemperatureSum);
-                writer.WriteLine(Biotemperature);
-                writer.WriteLine(CloudCoverage);
-                writer.WriteLine(DaylightHours);
-                writer.WriteLine(DistanceToWater);
-                writer.WriteLine(Humidity);
-                writer.WriteLine(Precipitation);
-                writer.WriteLine(PrecipitationAnnual);
-                writer.WriteLine(PrecipitationSum);
-                writer.WriteLine(Sunlight);
-                writer.WriteLine(Temperature);
-                writer.WriteLine(WaterPotential);
-
-                for (int j = 0; j < tile.Plants.Count; j++)
+            }
+            using (StreamWriter sw = new StreamWriter(Path.Combine(directory.FullName, "GroundWater.txt"), false))
+            {
+                foreach (double value in GroundWater)
                 {
-                    tile.Plants.Item(j).Save(tileDirectory, tile);
+                    sw.WriteLine(value);
                 }
+            }
+            int i = 0;
+            foreach (Plant p in Plants.Array())
+            {
+                p.Save(directory.CreateSubdirectory($"Plant_{i.ToString("D3")}"));
+                i++;
             }
         }
     }

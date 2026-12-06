@@ -1,7 +1,6 @@
 ﻿Tile.cs:
  - Factor Groundwater into available water for plant
  - Change sunlight so 2 faces in full light and 2 in partial light based on declination
- - Fill out Germinate() method
 
 Plant.cs:
  - Grow roots

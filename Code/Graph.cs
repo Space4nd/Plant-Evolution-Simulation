@@ -1,4 +1,5 @@
 ﻿using LibNoise.Modifier;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
@@ -44,7 +45,7 @@ namespace Plant_Evolution_Simulation.Code
 
         /// Creates a graph window measuring one metric. Latitude/Longitude graphs are plotted immediately
         /// (create them after Terrain.Generate()). Time graphs register with the terrain and are fed from Terrain.Step().
-        public Graph(Terrain terrain, GraphMetrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null)
+        public Graph(Terrain terrain, GraphMetrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null, bool plot = true)
         {
             Application.EnableVisualStyles();
             chart = new Chart { Dock = DockStyle.Fill };
@@ -56,7 +57,7 @@ namespace Plant_Evolution_Simulation.Code
             Step = Math.Max(step, 1);
             LatFilter = latFilter;
             LonFilter = lonFilter;
-            Name = $"{Metric} vs {Axis}";
+            Name = $"{Metric} vs {Axis} @ ({(LatFilter is null ? "n/a" : LatFilter)}, {(LonFilter is null ? "n/a" : LonFilter)})";
 
             switch (metric)
             {
@@ -75,7 +76,7 @@ namespace Plant_Evolution_Simulation.Code
             sums = new double[chart.Series.Count];
             AddLegend();
 
-            if (axis != GraphAxis.Time)
+            if (axis != GraphAxis.Time && plot)
                 PlotSpatial();
         }
 
@@ -308,6 +309,70 @@ namespace Plant_Evolution_Simulation.Code
             Closing = true;
             Form?.Close();
             chart.Dispose();
+        }
+
+        public void Save(DirectoryInfo directory)
+        {
+            directory.Create();
+
+            using (StreamWriter sw = new(Path.Combine(directory.FullName, "Settings.txt"), false))
+            {
+                sw.WriteLine(Metric);
+                sw.WriteLine(Axis);
+                sw.WriteLine(Step);
+                sw.WriteLine(LatFilter.ToString());
+                sw.WriteLine(LonFilter.ToString());
+            }
+
+            for (int i = 0; i < sums.Length; i++)
+            {
+                using (StreamWriter sw = new(Path.Combine(directory.FullName, $"Series_{i}.txt")))
+                {
+                    foreach (DataPoint point in chart.Series[i].Points)
+                    {
+                        sw.WriteLine(point.XValue);
+                        sw.WriteLine(point.YValues[0]);
+                    }
+                }
+            }
+        }
+
+        public static Graph Load(Terrain terrain, DirectoryInfo directory)
+        {
+            GraphMetrics metric;
+            GraphAxis axis;
+            int step;
+            int? latFilter;
+            int? lonFilter;
+
+            using (StreamReader sr = new(Path.Combine(directory.FullName, "Settings.txt")))
+            {
+                metric = Enum.Parse<GraphMetrics>(sr.ReadLine());
+                axis = Enum.Parse<GraphAxis>(sr.ReadLine());
+                step = Convert.ToInt16(sr.ReadLine());
+                latFilter = Convert.ToInt16(sr.ReadLine());
+                lonFilter = Convert.ToInt16(sr.ReadLine());
+            }
+
+            Graph graph = new(terrain, metric, axis, step, latFilter, lonFilter, false);
+
+            for (int i = 0; i < graph.sums.Length; i++)
+            {
+                using (StreamReader reader = new(Path.Combine(directory.FullName, $"Series_{i}.txt")))
+                {
+                    string x;
+                    while ((x = reader.ReadLine()) != null)
+                    {
+                        string y = reader.ReadLine();
+                        if (y == null)
+                            break;                              // truncated file, ignore the dangling x
+                        graph.AddPoint(i, Convert.ToDouble(x), Convert.ToDouble(y));
+                    }
+                }
+            }
+
+            graph.chart.Invalidate();
+            return graph;
         }
     }
 }

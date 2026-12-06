@@ -29,7 +29,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
             if (sender is Button button && button.Text == "Create!")
             {
                 Directory = new($"..\\..\\..\\Saves\\Save_{SaveFolder}");
-                t = new(new DirectoryInfo(Path.Combine(Directory.FullName, "Terrain")));
+                t = new(Directory);
                 buttonTab1.Height = 31;
                 buttonTab2.Height = 31;
                 buttonTab3.Height = 31;
@@ -220,7 +220,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
                         trackBar6.Value = 23;
                         trackBar7.Value = 81;
                         trackBar8.Value = 100;
-                        trackBar9.Value = 37;
+                        trackBar9.Value = 40;
                         trackBar10.Value = 70;
                         break;
                     case '3':
