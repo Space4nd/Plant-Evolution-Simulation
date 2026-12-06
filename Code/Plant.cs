@@ -110,21 +110,24 @@ namespace Plant_Evolution_Simulation.Code
             ActiveEnergy = 0;
         }
         
-        private void Save(string directory, Tile tile, int lon, int lat)
+        public void Save(string directory, Tile tile)
         {
             StreamWriter writer = new StreamWriter(directory);
+            string plantDirectory = directory;
 
             for (int i = 0; i < tile.Plants.Count;  i++)
             {
+                plantDirectory = directory + $"\\Plant_{i}";
+
                 using (writer)
                 {
-                    System.IO.Directory.CreateDirectory(directory + $"\\Plant_{i}");
+                    System.IO.Directory.CreateDirectory(plantDirectory);
                 }
 
-                tile.Plants.Item(i).Genes.Save(directory + $"\\Plant_{i}");
+                tile.Plants.Item(i).Genes.Save(plantDirectory);
 
-                writer = new StreamWriter(directory + $"\\Plant_{i}");
-                System.IO.Directory.CreateDirectory(directory + $"\\Plant_{i}\\Plant.txt");
+                writer = new StreamWriter(plantDirectory);
+                System.IO.Directory.CreateDirectory(plantDirectory + "\\Plant.txt");
 
                 writer.WriteLine(Generation);
                 writer.WriteLine(Genes);
@@ -140,6 +143,20 @@ namespace Plant_Evolution_Simulation.Code
                 writer.WriteLine(Height);
                 writer.WriteLine(Depth);
                 writer.WriteLine(LowestLeaves);
+
+                for (int j = 0; j < tile.Plants.Item(i).Seeds.Count; j++)
+                {
+                    plantDirectory += $"\\Seed_{j}";
+                    writer = new StreamWriter(plantDirectory);
+
+                    using (writer)
+                    {
+                        System.IO.Directory.CreateDirectory(plantDirectory);
+                    }
+
+                    Offspring seed = tile.Plants.Item(i).Seeds.Item(j);
+                    seed.Save(plantDirectory);
+                }
             }
         }
     }

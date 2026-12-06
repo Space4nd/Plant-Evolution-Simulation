@@ -11,14 +11,14 @@ namespace Plant_Evolution_Simulation.Code
 
         #region Global Variables
         public List<Graph> Graphs = new();
-        private Tile[,] terrain;
+        public Tile[,] terrain;
         private double[,,] WeatherTable;
 
         public int Width => Height * 2;
         public int Height;
         public int Seed;
         private SimplexPerlin Perlin;
-        private string directory = "..\\..\\..\\Terrain";
+        private string directory = "..\\..\\..\\Saves\\Save_1\\Terrain";
 
         public int AltitudeRange;
         public double AmplitudePercentageChange;
@@ -527,6 +527,7 @@ namespace Plant_Evolution_Simulation.Code
 
         private void Save()
         {
+
         }
     }
 }

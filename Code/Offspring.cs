@@ -25,7 +25,7 @@ namespace Plant_Evolution_Simulation.Code
             return new Plant(Genes);
         }
 
-        private void Save(string directory)
+        public void Save(string directory)
         {
             directory += "\\Seed.txt";
             writer = new StreamWriter(directory);

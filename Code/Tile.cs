@@ -85,9 +85,54 @@
 
         }
 
-        private void Save(string Directory)
+        public void Save(Terrain terrainInstance, string directory, int height)
         {
-            Directory += "";
+            StreamWriter writer = new StreamWriter(directory);
+            string tileDirectory = directory;
+
+            for (int i = 0; i < (height * 2) * height; i++)
+            {
+                int lat = i / (height * 2);
+                int lon = i % (height * 2);
+                Tile tile = terrainInstance.terrain[lat, lon];
+
+                tileDirectory = directory + $"\\Tile_{lat}_{lon}";
+                using (writer)
+                {
+                    System.IO.Directory.CreateDirectory(tileDirectory);
+                }
+
+                writer = new StreamWriter(tileDirectory);
+                System.IO.Directory.CreateDirectory(tileDirectory + "\\Tile.txt");
+
+                writer.WriteLine(CoordDeg);
+                writer.WriteLine(CoodRad);
+                writer.WriteLine(Position);
+                writer.WriteLine(Area);
+                writer.WriteLine(FoliageDensity);
+                writer.WriteLine(GroundWater);
+                writer.WriteLine(AirDensity);
+                writer.WriteLine(Albedo);
+                writer.WriteLine(Biome);
+                writer.WriteLine(BiotemperatureNoon);
+                writer.WriteLine(BiotemperatureSum);
+                writer.WriteLine(Biotemperature);
+                writer.WriteLine(CloudCoverage);
+                writer.WriteLine(DaylightHours);
+                writer.WriteLine(DistanceToWater);
+                writer.WriteLine(Humidity);
+                writer.WriteLine(Precipitation);
+                writer.WriteLine(PrecipitationAnnual);
+                writer.WriteLine(PrecipitationSum);
+                writer.WriteLine(Sunlight);
+                writer.WriteLine(Temperature);
+                writer.WriteLine(WaterPotential);
+
+                for (int j = 0; j < tile.Plants.Count; j++)
+                {
+                    tile.Plants.Item(j).Save(tileDirectory, tile);
+                }
+            }
         }
     }
 }
