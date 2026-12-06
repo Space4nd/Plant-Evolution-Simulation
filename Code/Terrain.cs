@@ -343,6 +343,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public Bitmap Image_Altitude(bool includeOceans)
         {
+            Graphs.Add(new Graph(this, Metrics.Altitude, GraphAxis.Latitude, 5, null, 180));
             var bitmap = new Bitmap(Width * 3, Height * 3);
             for (int longitude = 0; longitude < Width; longitude++)
             {
@@ -376,6 +377,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public Bitmap Image_Temperature(bool includeOceans)
         {
+            Graphs.Add(new Graph(this, Metrics.Climate, GraphAxis.Latitude, 5, null, 180));
             var bitmap = new Bitmap(Width * 3, Height * 3);
             double maxTemp = 0;
             double minTemp = 0;
