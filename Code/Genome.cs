@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 namespace Plant_Evolution_Simulation.Code
 {
     public class Genome
@@ -27,10 +28,15 @@ namespace Plant_Evolution_Simulation.Code
             Genes = genes;
         }
 
-        public void Save(string Directory)
+        public void Save(string directory)
         {
-            Directory += "\\Genome.txt";
-            writer = new StreamWriter(Directory);
+            directory += "\\Genome.txt";
+            writer = new StreamWriter(directory);
+
+            using (writer)
+            {
+                System.IO.Directory.CreateDirectory(directory);
+            }
 
             writer.WriteLine(Genes);
             writer.WriteLine(SunlightAbsorptionEfficiency);

@@ -1,10 +1,10 @@
-﻿namespace Plant_Evolution_Simulation.Code
+﻿using System.IO;
+
+namespace Plant_Evolution_Simulation.Code
 {
     public class Plant
     {
         public Action<Plant> Germinate;
-
-        public string Directory;
         public int Generation { private set; get; }
         public Genome Genes { private set; get; }
 
@@ -110,16 +110,36 @@
             ActiveEnergy = 0;
         }
         
-        private void Save(Tile tile, int lon, int lat)
+        private void Save(string directory, Tile tile, int lon, int lat)
         {
-            string Directory = $"..\\..\\..\\Terrain\\Tiles_{lon}_{lat}";
+            StreamWriter writer = new StreamWriter(directory);
 
             for (int i = 0; i < tile.Plants.Count;  i++)
             {
-                if (Directory + $"\\Plant_{i}" == null)
+                using (writer)
                 {
-
+                    System.IO.Directory.CreateDirectory(directory + $"\\Plant_{i}");
                 }
+
+                tile.Plants.Item(i).Genes.Save(directory + $"\\Plant_{i}");
+
+                writer = new StreamWriter(directory + $"\\Plant_{i}");
+                System.IO.Directory.CreateDirectory(directory + $"\\Plant_{i}\\Plant.txt");
+
+                writer.WriteLine(Generation);
+                writer.WriteLine(Genes);
+                writer.WriteLine(Age);
+                writer.WriteLine(Health);
+                writer.WriteLine(ReproductionStage);
+                writer.WriteLine(StrengthShoots);
+                writer.WriteLine(StrengthRoots);
+                writer.WriteLine(StrengthTrunk);
+                writer.WriteLine(ActiveEnergy);
+                writer.WriteLine(StoredEnergy);
+                writer.WriteLine(Width);
+                writer.WriteLine(Height);
+                writer.WriteLine(Depth);
+                writer.WriteLine(LowestLeaves);
             }
         }
     }
