@@ -33,7 +33,6 @@
             buttonSave3 = new Button();
             buttonSave2 = new Button();
             buttonSave4 = new Button();
-            buttonSave0 = new Button();
             SuspendLayout();
             // 
             // buttonBack
@@ -97,23 +96,10 @@
             buttonSave4.UseVisualStyleBackColor = true;
             buttonSave4.Click += ButtonSave_Click;
             // 
-            // button1
-            // 
-            buttonSave0.Cursor = Cursors.Hand;
-            buttonSave0.FlatAppearance.BorderSize = 4;
-            buttonSave0.Location = new Point(640, 7);
-            buttonSave0.Name = "buttonSave0";
-            buttonSave0.Size = new Size(150, 43);
-            buttonSave0.TabIndex = 6;
-            buttonSave0.Text = "Temp";
-            buttonSave0.UseVisualStyleBackColor = true;
-            buttonSave0.Click += ButtonSave_Click;
-            // 
             // SavesScreen
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(buttonSave0);
             Controls.Add(buttonSave4);
             Controls.Add(buttonSave2);
             Controls.Add(buttonSave3);
@@ -131,6 +117,5 @@
         private Button buttonSave3;
         private Button buttonSave2;
         private Button buttonSave4;
-        private Button buttonSave0;
     }
 }

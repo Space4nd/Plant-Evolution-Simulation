@@ -1,16 +1,9 @@
-﻿using Microsoft.VisualBasic.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web;
+﻿using LibNoise.Modifier;
 using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Plant_Evolution_Simulation.Code
 {
-    public enum GraphMetric
+    public enum Metrics
     {
         Altitude,                   // Latitude / Longitude axis only
         Climate,                    // 2 series: Temperature + Rainfall (rainfall on secondary Y axis)
@@ -38,48 +31,35 @@ namespace Plant_Evolution_Simulation.Code
 
         private Terrain Terrain;
         private double[] sums;     // running totals for one x value (1 or 2 series)
-        private int count;                  // tiles (Altitude/Climate/PlantCount) or plants (everything else)
 
-        public GraphMetric Metric;
+        public Metrics Metric;
         public GraphAxis Axis;
         public int Step;           // Lat/Lon: every Nth row/col. Time: every Nth day
         public int? LatFilter;      // only this row (ignored when Axis == Latitude)
         public int? LonFilter;      // only this col (ignored when Axis == Longitude)
-        public bool LandOnly;
 
         /// Creates a graph window measuring one metric. Latitude/Longitude graphs are plotted immediately
         /// (create them after Terrain.Generate()). Time graphs register with the terrain and are fed from Terrain.Step().
-        public Graph(Terrain terrain, GraphMetric metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null, bool landOnly = false)
+        public Graph(Terrain terrain, Metrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null)
         {
+            Application.EnableVisualStyles();
+            chart = new Chart { Dock = DockStyle.Fill };
+            chart.ChartAreas.Add(new ChartArea("default"));
+
             Terrain = terrain;
             Metric = metric;
             Axis = axis;
             Step = Math.Max(step, 1);
             LatFilter = latFilter;
             LonFilter = lonFilter;
-            LandOnly = landOnly;
-
-            Application.EnableVisualStyles();
-            chart = new Chart { Dock = DockStyle.Fill };
-            chart.ChartAreas.Add(new ChartArea("default"));
-
-            Form form = new()
-            {
-                Width = 800,
-                Height = 450,
-                Text = $"{metric} vs {axis}"
-            };
-            form.Controls.Add(chart);
-            form.FormClosed += (sender, e) => terrain.Graphs.Remove(this);
-            form.Show();
 
             switch (metric)
             {
-                case GraphMetric.Climate:
+                case Metrics.Climate:
                     AddSeries("Temperature", SeriesChartType.Line, Color.Firebrick);
                     AddSeries("Rainfall", SeriesChartType.Line, Color.SteelBlue, true);
                     break;
-                case GraphMetric.PlantHeight:
+                case Metrics.PlantHeight:
                     AddSeries("Avg Height", SeriesChartType.Line, Color.ForestGreen);
                     AddSeries("Avg Lowest Leaves", SeriesChartType.Line, Color.DarkOrange);
                     break;
@@ -91,6 +71,7 @@ namespace Plant_Evolution_Simulation.Code
             AddLegend();
 
             terrain.Graphs.Add(this);
+
             if (axis != GraphAxis.Time)
                 PlotSpatial();
         }
@@ -100,127 +81,127 @@ namespace Plant_Evolution_Simulation.Code
             if (Axis != GraphAxis.Time || Terrain.TotalDays % Step != 0 || !Terrain.IsNoon)
                 return;
 
-            Collect(Terrain.TotalDays);
+            Tile tile = Terrain.Tile(LatFilter.Value, LonFilter.Value);
+
+            Array.Clear(sums, 0, sums.Length);
+            int count = Accumulate(tile);
+            if (count == 0) // only 0 if measuring plants and no plants to measure
+                return;
+
+            for (int j = 0; j < sums.Length; j++)
+                AddPoint(j, Terrain.TotalDays, Metric == Metrics.PlantCount ? sums[j] : sums[j] / count);
             chart.Invalidate();
         }
 
-        // One bucket per row (Latitude) or column (Longitude); chart invalidated once at the end.
-        private void PlotSpatial()
+        private void PlotSpatial() // One-time latitude / longitude axis plot
         {
-            //bool byLat = Axis == GraphAxis.Latitude;
-            //for (int i = 0; i < (byLat ? Terrain.Height : Terrain.Width); i++)
-            //{
-            //    IEnumerable<int> lats = byLat ? new[] { i } : Range(LatFilter, Terrain.Height);
-            //    IEnumerable<int> lons = byLat ? Range(LonFilter, Terrain.Width) : new[] { i };
-            //    Tile first = byLat ? Terrain.Tile(i, 0) : Terrain.Tile(0, i);
-            //    Collect(byLat ? first.CoordDeg[0] : first.CoordDeg[1], lats, lons);
-            //}
-            //chart.Invalidate();
-
-
             if (Axis == GraphAxis.Latitude)
             {
-                Array.Clear(sums, 0, sums.Length);
-                count = 0;
-
                 for (int i = 0; i < Terrain.Height; i++)
                 {
                     if (i % Step == 0)
                     {
-                        Tile tile = Terrain.Tile(i, LonFilter);
-                        if (LandOnly && tile.Altitude < 0)
+                        Array.Clear(sums, 0, sums.Length);
+                        Tile tile = Terrain.Tile(i, LonFilter.Value);
+
+                        int count = Accumulate(tile);
+                        if (count == 0) // only 0 if measuring plants and no plants to measure
                             continue;
-                        Accumulate(tile);
+
+                        for (int j = 0; j < sums.Length; j++)
+                            AddPoint(j, tile.CoordDeg[0], Metric == Metrics.PlantCount ? sums[j] : sums[j] / count);
                     }
                 }
-
-                if (count == 0)
-                    return; // nothing to average (e.g. no plants): skip rather than plot a false 0
-
-                for (int i = 0; i < sums.Length; i++)
-                    AddPoint(i, x, Metric == GraphMetric.PlantCount ? sums[i] : sums[i] / count);
             }
-
-        }
-
-        // Totals every sampled tile into one x value, then adds the point(s). Never invalidates.
-        private void Collect(double x)
-        {
-            Array.Clear(sums, 0, sums.Length);
-            count = 0;
-
-            switch (this.Axis)
+            else
             {
-                case GraphAxis.Latitude:
-                    for (int i = 0; i < Terrain.Height; i++)
+                for (int i = 0; i < Terrain.Width; i++)
+                {
+                    if (i % Step == 0)
                     {
-                        Tile tile = Terrain.Tile(i, LonFilter);
-                        if (LandOnly && tile.Altitude < 0)
+                        Array.Clear(sums, 0, sums.Length);
+                        Tile tile = Terrain.Tile(LatFilter.Value, i);
+
+                        int count = Accumulate(tile);
+                        if (count == 0) // only 0 if measuring plants and no plants to measure
                             continue;
-                        Accumulate(tile);
+
+                        for (int j = 0; j < sums.Length; j++)
+                            AddPoint(j, tile.CoordDeg[1], Metric == Metrics.PlantCount ? sums[j] : sums[j] / count);
                     }
-                    break;
-            }            
-
-            if (count == 0)
-                return; // nothing to average (e.g. no plants): skip rather than plot a false 0
-
-            for (int i = 0; i < sums.Length; i++)
-                AddPoint(i, x, Metric == GraphMetric.PlantCount ? sums[i] : sums[i] / count);
+                }
+            }
+            chart.Invalidate();
         }
 
-        private void Accumulate(Tile tile)
+        private int Accumulate(Tile tile)
         {
+            int count = 0;
             switch (Metric)
             {
-                case GraphMetric.Altitude:
+                case Metrics.Altitude:
                     sums[0] += tile.Altitude;
-                    count++;
-                    return;
-                case GraphMetric.Climate:
+                    return 1;
+                case Metrics.Climate:
                     bool live = Axis == GraphAxis.Time; // live values over time, stable yearly values otherwise
                     sums[0] += live ? tile.Temperature : tile.Biotemperature;
                     sums[1] += live ? tile.Precipitation : tile.PrecipitationAnnual;
-                    count++;
-                    return;
-                case GraphMetric.PlantCount:
+                    return 1;
+                case Metrics.PlantCount:
                     sums[0] += tile.Plants.Count;
-                    count++;
-                    return;
-            }
+                    return 1;
+            } // Tile stats
 
             foreach (Plant plant in tile.Plants.Array())
             {
                 count++;
                 switch (Metric)
                 {
-                    case GraphMetric.PlantHealth: sums[0] += plant.Health; break;
-                    case GraphMetric.PlantHeight:
+                    case Metrics.PlantHealth: 
+                        sums[0] += plant.Health; 
+                        break;
+                    case Metrics.PlantHeight:
                         sums[0] += plant.Height;
                         sums[1] += plant.LowestLeaves;
                         break;
-                    case GraphMetric.PlantWidth: sums[0] += plant.Width; break;
-                    case GraphMetric.RootDepth: sums[0] += plant.Depth; break;
-                    default: sums[0] += Gene(plant.Genes, Metric); break;
+                    case Metrics.PlantWidth: 
+                        sums[0] += plant.Width; 
+                        break;
+                    case Metrics.RootDepth: 
+                        sums[0] += plant.Depth; 
+                        break;
+                    case Metrics.Gene_SunlightAbsorption:
+                        sums[0] += plant.Genes.SunlightAbsorptionEfficiency;
+                        break;
+                    case Metrics.Gene_TemperatureOptimal:
+                        sums[0] += plant.Genes.TemperatureOptimal;
+                        break;
+                    case Metrics.Gene_TemperatureRange:
+                        sums[0] += plant.Genes.TemperatureRange;
+                        break;
+                    case Metrics.Gene_WaterOptimal:
+                        sums[0] += plant.Genes.WaterOptimal;
+                        break;
+                    case Metrics.Gene_WaterRange:
+                        sums[0] += plant.Genes.WaterRange;
+                        break;
+                    case Metrics.Gene_MaxHealth:
+                        sums[0] += plant.Genes.MaxHealth;
+                        break;
+                    case Metrics.Gene_ReproductionStages:
+                        sums[0] += plant.Genes.ReproductionStages;
+                        break;
+                    case Metrics.Gene_OffspringMaxAge:
+                        sums[0] += plant.Genes.OffspringMaxAge;
+                        break;
+                    case Metrics.Gene_ReproductionAge:
+                        sums[0] += plant.Genes.ReproductionAge;
+                        break;
                 }
             }
+            return count;
         }
 
-        private static double Gene(Genome g, GraphMetric metric) => metric switch
-        {
-            GraphMetric.Gene_SunlightAbsorption => g.SunlightAbsorptionEfficiency,
-            GraphMetric.Gene_TemperatureOptimal => g.TemperatureOptimal,
-            GraphMetric.Gene_TemperatureRange => g.TemperatureRange,
-            GraphMetric.Gene_WaterOptimal => g.WaterOptimal,
-            GraphMetric.Gene_WaterRange => g.WaterRange,
-            GraphMetric.Gene_MaxHealth => g.MaxHealth,
-            GraphMetric.Gene_ReproductionStages => g.ReproductionStages,
-            GraphMetric.Gene_OffspringMaxAge => g.OffspringMaxAge,
-            GraphMetric.Gene_ReproductionAge => g.ReproductionAge,
-            _ => 0
-        };
-
-        // ───────────── General chart helpers ─────────────
         public void AddSeries(string name, SeriesChartType type, Color colour, bool secondaryAxis = false)
         {
             Series series = new(name)
@@ -234,45 +215,14 @@ namespace Plant_Evolution_Simulation.Code
             chart.Series.Add(series);
         }
 
-        public void AddSeries(string name, SeriesChartType type)
-        {
-            AddSeries(name, type, Color.Black);
-        }
-
-        public bool AddPoint(int index, double x, double y, bool invalidate = false)
+        public bool AddPoint(int index, double x, double y)
         {
             if (index < 0 || index >= chart.Series.Count)
                 return false;
 
             chart.Series[index].Points.AddXY(x, y);
 
-            if (invalidate)
-                chart.Invalidate();
             return true;
-        }
-
-        public bool AddPoint(string name, double x, double y, bool invalidate = false)
-        {
-            int pos = FindSeries(name);
-            if (pos == -1)
-                return false;
-
-            return AddPoint(pos, x, y, invalidate);
-        }
-
-        public int FindSeries(string name)
-        {
-            for (int i = 0; i < chart.Series.Count; i++)
-            {
-                if (chart.Series[i].Name == name)
-                    return i;
-            }
-            return -1;
-        }
-
-        public void Invalidate()
-        {
-            chart.Invalidate();
         }
 
         public void AddTrend(int pos)
@@ -307,13 +257,8 @@ namespace Plant_Evolution_Simulation.Code
             for (int i = 0; i < n; i++)
             {
                 double x = series.Points[i].XValue;
-                AddPoint(pos2, x, intercept + slope * x, i == n - 1); // only invalidate graph once all points plotted
+                AddPoint(pos2, x, intercept + slope * x);
             }
-        }
-
-        public void AddTrend(string name)
-        {
-            AddTrend(FindSeries(name));
         }
 
         public void AddLegend()
@@ -330,6 +275,18 @@ namespace Plant_Evolution_Simulation.Code
             {
                 series.Legend = "Legend";
             }
+        }
+
+        public void Show()
+        {
+            Form form = new()
+            {
+                Width = 800,
+                Height = 450,
+                Text = $"{Metric} vs {Axis}"
+            };
+            form.Controls.Add(chart);
+            form.Show();
         }
     }
 }

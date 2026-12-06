@@ -309,38 +309,6 @@ namespace Plant_Evolution_Simulation.Code
         }
 
         #region Images
-        public Bitmap Image_Basic()
-        {
-            var bitmap = new Bitmap(Width * 3, Height * 3);
-            int minAltitude = 0 - SeaLevel;
-            int maxAltitude = 19700 - SeaLevel;
-            for (int longitude = 0; longitude < Width; longitude++)
-            {
-                for (int latitude = 0; latitude < Height; latitude++)
-                {
-                    double value = terrain[latitude, longitude].Altitude;
-                    Color colour;
-                    if (terrain[latitude, longitude].Temperature < -10 && value > 0)
-                        colour = Color.FromArgb(255, 255, 255);
-                    else if (terrain[latitude, longitude].Temperature < -10 && value <= 0)
-                        colour = Color.FromArgb(96, 96, 255);
-                    else if (value < 0)
-                        colour = Color.FromArgb(0, 0, (int)Math.Round((1 - 0.5 * value / minAltitude) * 250));
-                    else
-                        colour = Color.FromArgb((int)Math.Round(value / maxAltitude * 250), 180, (int)Math.Round(value / maxAltitude * 100));
-
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
-                    {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
-                        {
-                            bitmap.SetPixel(i, j, colour);
-                        }
-                    }
-                }
-            }
-            return bitmap;
-        }
-
         public Bitmap Image_Altitude(bool includeOceans)
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
@@ -376,6 +344,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public Bitmap Image_Temperature(bool includeOceans)
         {
+            Graphs.Add(new Graph(this, Metrics.Climate, GraphAxis.Latitude, 5, null, 180));
             var bitmap = new Bitmap(Width * 3, Height * 3);
             double maxTemp = 0;
             double minTemp = 0;

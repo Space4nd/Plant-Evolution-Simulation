@@ -103,7 +103,7 @@ namespace Plant_Evolution_Simulation
             }
             if (screen is SimulationScreen savesScreen)
             {
-                savesScreen.Image_Event += HandleImageRequest;
+
             }
             if (screen is OptionsScreen optionsScreen)
             {
@@ -119,51 +119,7 @@ namespace Plant_Evolution_Simulation
         private void HandleTerrainLoad(Terrain t)
         {
             terrain = t;
-            SwitchScreen(new SimulationScreen());
-        }
-
-        private void HandleImageRequest(int imageID)
-        {
-            string name;
-            Bitmap bitmap;
-            switch(imageID)
-            {
-                case 0:
-                    name = "name";
-                    bitmap = terrain.Image_Basic();
-                    break;
-                case 1:
-                    name = "altitude";
-                    bitmap = terrain.Image_Altitude(true);
-                    break;
-                case 2:
-                    name = "temperature";
-                    terrain.Step();
-                    bitmap = terrain.Image_Temperature(false);
-                    break;
-                case 3:
-                    name = "cloud";
-                    bitmap = terrain.Image_Cloud();
-                    break;
-                case 4:
-                    name = "biome";
-                    bitmap = terrain.Image_Biome();
-                    break;
-                default:
-                    return;
-            }
-
-            string file;
-            int count = 0;
-            do
-            {
-                file = $"{name}_{terrain.Year}.{terrain.Day}.{terrain.IsNoon}_{count:D3}.bmp"; // DOESNT WORK
-                count++;
-            }
-            while (File.Exists(file));
-
-            bitmap.Save(file);
-            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+            SwitchScreen(new SimulationScreen(terrain));
         }
 
         #region Theme

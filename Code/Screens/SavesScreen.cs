@@ -56,7 +56,8 @@ namespace Plant_Evolution_Simulation
                 }
                 else
                 {
-                    (Parent as MainForm).SwitchScreen(new SimulationScreen());
+                    //(Parent as MainForm).SwitchScreen(new SimulationScreen());
+                    throw new NotImplementedException();
                 }
             }
         }
