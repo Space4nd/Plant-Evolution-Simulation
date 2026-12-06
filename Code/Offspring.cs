@@ -25,10 +25,17 @@ namespace Plant_Evolution_Simulation.Code
             return new Plant(Genes);
         }
 
-        private void Save(string Directory)
+        public void Save(string directory)
         {
-            Directory += "\\Seed.txt";
-            writer = new StreamWriter(Directory);
+            directory += "\\Seed.txt";
+            writer = new StreamWriter(directory);
+
+            using (writer)
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(directory));
+            }
+
+            Genes.Save(directory);
 
             writer.WriteLine(Genes);
             writer.WriteLine(Age);

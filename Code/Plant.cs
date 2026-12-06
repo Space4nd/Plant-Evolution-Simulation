@@ -1,10 +1,10 @@
-﻿namespace Plant_Evolution_Simulation.Code
+﻿using System.IO;
+
+namespace Plant_Evolution_Simulation.Code
 {
     public class Plant
     {
         public Action<Plant> Germinate;
-
-        public string Directory;
         public int Generation { private set; get; }
         public Genome Genes { private set; get; }
 
@@ -110,15 +110,52 @@
             ActiveEnergy = 0;
         }
         
-        private void Save(Tile tile, int lon, int lat)
+        public void Save(string directory, Tile tile)
         {
-            string Directory = $"..\\..\\..\\Terrain\\Tiles_{lon}_{lat}";
+            StreamWriter writer = new StreamWriter(directory);
+            string plantDirectory = directory;
 
             for (int i = 0; i < tile.Plants.Count;  i++)
             {
-                if (Directory + $"\\Plant_{i}" == null)
-                {
+                plantDirectory = directory + $"\\Plant_{i}";
 
+                using (writer)
+                {
+                    System.IO.Directory.CreateDirectory(plantDirectory);
+                }
+
+                tile.Plants.Item(i).Genes.Save(plantDirectory);
+
+                writer = new StreamWriter(plantDirectory);
+                System.IO.Directory.CreateDirectory(plantDirectory + "\\Plant.txt");
+
+                writer.WriteLine(Generation);
+                writer.WriteLine(Genes);
+                writer.WriteLine(Age);
+                writer.WriteLine(Health);
+                writer.WriteLine(ReproductionStage);
+                writer.WriteLine(StrengthShoots);
+                writer.WriteLine(StrengthRoots);
+                writer.WriteLine(StrengthTrunk);
+                writer.WriteLine(ActiveEnergy);
+                writer.WriteLine(StoredEnergy);
+                writer.WriteLine(Width);
+                writer.WriteLine(Height);
+                writer.WriteLine(Depth);
+                writer.WriteLine(LowestLeaves);
+
+                for (int j = 0; j < tile.Plants.Item(i).Seeds.Count; j++)
+                {
+                    plantDirectory += $"\\Seed_{j}";
+                    writer = new StreamWriter(plantDirectory);
+
+                    using (writer)
+                    {
+                        System.IO.Directory.CreateDirectory(plantDirectory);
+                    }
+
+                    Offspring seed = tile.Plants.Item(i).Seeds.Item(j);
+                    seed.Save(plantDirectory);
                 }
             }
         }

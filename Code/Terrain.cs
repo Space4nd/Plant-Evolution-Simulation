@@ -11,7 +11,7 @@ namespace Plant_Evolution_Simulation.Code
 
         #region Global Variables
         public List<Graph> Graphs = new();
-        private Tile[,] terrain;
+        public Tile[,] terrain;
         private double[,,] WeatherTable;
 
         public int Width => Height * 2;
@@ -117,7 +117,7 @@ namespace Plant_Evolution_Simulation.Code
             {
                 for (int lon = 0; lon < Width; lon++)
                 {
-                    terrain[lat, lon] = new Tile($"{Directory}\\Tile_{lat}_{lon}", (0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
+                    terrain[lat, lon] = new Tile($"{directory}\\Tile_{lat}_{lon}", (0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
 
                     double altitude = GetNoise(terrain[lat, lon], 8, 0, 0, 0);
                     maxAltitude = Math.Max(maxAltitude, altitude);
@@ -532,5 +532,10 @@ namespace Plant_Evolution_Simulation.Code
             for (int i = Graphs.Count - 1; i >= 0; i--)   // backwards: a graph removes itself when its form closes
                 Graphs.Item(i).Update();
         }   
+
+        private void Save()
+        {
+
+        }
     }
 }
