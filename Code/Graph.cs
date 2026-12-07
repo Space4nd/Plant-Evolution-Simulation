@@ -14,7 +14,8 @@ namespace Plant_Evolution_Simulation.Code
         PlantHealth,
         PlantHeight,                // 2 series: Avg Height + Avg Lowest Leaves
         PlantWidth,
-        RootDepth,
+        PlantDepth,
+        PlantStoredEnergy,
         Gene_SunlightAbsorption,
         Gene_TemperatureOptimal,
         Gene_TemperatureRange,
@@ -171,8 +172,11 @@ namespace Plant_Evolution_Simulation.Code
                     case GraphMetrics.PlantWidth: 
                         sums[0] += plant.Width; 
                         break;
-                    case GraphMetrics.RootDepth: 
+                    case GraphMetrics.PlantDepth: 
                         sums[0] += plant.Depth; 
+                        break;
+                    case GraphMetrics.PlantStoredEnergy:
+                        sums[0] += plant.EnergyStored;
                         break;
                     case GraphMetrics.Gene_SunlightAbsorption:
                         sums[0] += plant.Genes.SunlightAbsorptionEfficiency;

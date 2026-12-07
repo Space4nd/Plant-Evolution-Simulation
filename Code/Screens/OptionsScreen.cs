@@ -32,7 +32,7 @@ namespace Plant_Evolution_Simulation
                 {
                     c.Font = MainForm.FontBody;
                 }
-                else if (c is System.Windows.Forms.Label)
+                else if (c is Label)
                 {
                     c.Font = MainForm.FontSmall;
                 }
@@ -170,7 +170,7 @@ namespace Plant_Evolution_Simulation
             }
             catch (Exception ex)
             {
-                textBoxRed.BackColor = MainForm.Danger[MainForm.LightDark];
+                textBox.BackColor = MainForm.Danger[MainForm.LightDark];
                 return false;
             }
             return true;

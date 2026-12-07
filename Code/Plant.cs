@@ -6,33 +6,33 @@ namespace Plant_Evolution_Simulation.Code
     {
         public Action<Plant> Germinate;
         public List<Offspring> Seeds { private set; get; }
+
+        public Genome Genes { private set; get; }
         public bool ReproductionEligible => Age >= Genes.ReproductionAge;
 
-        public int Generation { private set; get; }
-        public Genome Genes { private set; get; }
-
-        public int Age { private set; get; } // days
-        public double Health { private set; get; }
-        public int ReproductionStage { private set; get; }
-        public double StrengthShoots { private set; get; }
-        public double StrengthRoots { private set; get; }
-        public double StrengthTrunk { private set; get; }
-
-        public double ActiveEnergy { private set; get; }
-        public double StoredEnergy { private set; get; }
-
-        public double Width { private set; get; }
-        public double Height { private set; get; }
-        public double Depth { private set; get; }
-        public double LowestLeaves { private set; get; }
+        public int Age; // days
+        public double Depth;
+        public double EnergyActive;
+        public double EnergyStored;
+        public int Generation;
+        public double Health;
+        public double Height;
+        public double LowestLeaves;
+        public double StrengthRoots;
+        public double StrengthShoots;
+        public double StrengthTrunk;
+        public double Width;
 
         public Plant(Genome genes)
         {
             Age = 0;
             Genes = genes;
             Health = genes.MaxHealth;
-            ReproductionStage = -1;
             Seeds = new ();
+            Width = 1;
+            Height = 1;
+            Depth = 1;
+            LowestLeaves = 0.5;
         }
 
         public static double Suitability(double value, double optimal, double range)
@@ -43,27 +43,27 @@ namespace Plant_Evolution_Simulation.Code
         public void Update(double sunlight, double temperature, double water, double humidity, double airDensity)
         {
             Age++;
-            ActiveEnergy = sunlight * Genes.SunlightAbsorptionEfficiency * Suitability(temperature, Genes.TemperatureOptimal, Genes.TemperatureRange) * Suitability(water, Genes.WaterOptimal, Genes.WaterRange) * airDensity + StoredEnergy;
+            EnergyActive = sunlight * Genes.SunlightAbsorptionEfficiency * Suitability(temperature, Genes.TemperatureOptimal, Genes.TemperatureRange) * Suitability(water, Genes.WaterOptimal, Genes.WaterRange) * airDensity + EnergyStored;
             
             double volume = Math.PI * Width * Width * (Height + Depth - LowestLeaves) / 4; // volume of a cylinder
-            double energy = ActiveEnergy * Genes.PriorityHealth;
+            double energy = EnergyActive * Genes.PriorityHealth;
             double healingRequirement = volume * (Genes.MaxHealth - Health) / Genes.MaxHealth;
 
             if (energy >= healingRequirement)
             {
                 Health = Genes.MaxHealth;
-                ActiveEnergy -= healingRequirement;
+                EnergyActive -= healingRequirement;
             }
             else
             {
                 double healthGain = energy * Genes.MaxHealth / volume;
-                ActiveEnergy -= volume * healthGain / Genes.MaxHealth;
+                EnergyActive -= volume * healthGain / Genes.MaxHealth;
                 Health += healthGain;
             }
 
             if (ReproductionEligible)
             {
-                energy = ActiveEnergy * Genes.PriorityReproduction;
+                energy = EnergyActive * Genes.PriorityReproduction;
                 double cost = Genes.PriorityReproduction;
                 Random rand = new();
                 foreach(Offspring seed in Seeds.Array())
@@ -92,43 +92,41 @@ namespace Plant_Evolution_Simulation.Code
                     Seeds.Add(new(Genes));
                     energy -= cost;
                 }
-                ActiveEnergy += energy - ActiveEnergy * Genes.PriorityReproduction;
+                EnergyActive += energy - EnergyActive * Genes.PriorityReproduction;
             }
-            energy = ActiveEnergy * Genes.PriorityStore;
-            StoredEnergy = energy;
-            ActiveEnergy -= energy;
+            energy = EnergyActive * Genes.PriorityStore;
+            EnergyStored = energy;
+            EnergyActive -= energy;
 
 
-            energy = ActiveEnergy * Genes.PriorityGrowthShoots;
+            energy = EnergyActive * Genes.PriorityGrowthShoots;
             StrengthShoots += energy;
-            ActiveEnergy -= energy;
+            EnergyActive -= energy;
 
-            energy = ActiveEnergy * Genes.PriorityGrowthRoots;
+            energy = EnergyActive * Genes.PriorityGrowthRoots;
             StrengthRoots += energy;
-            ActiveEnergy -= energy;
+            EnergyActive -= energy;
 
-            StrengthTrunk = ActiveEnergy;
-            ActiveEnergy = 0;
+            StrengthTrunk = EnergyActive;
+            EnergyActive = 0;
         }
         
         public void Save(DirectoryInfo directory)
         {
             using (StreamWriter sw = new StreamWriter(Path.Combine(directory.FullName, "Plant.txt"), false))
             {
-                sw.WriteLine(Generation);
-                sw.WriteLine(Genes);
                 sw.WriteLine(Age);
+                sw.WriteLine(Depth);
+                sw.WriteLine(EnergyActive);
+                sw.WriteLine(EnergyStored);
+                sw.WriteLine(Generation);
                 sw.WriteLine(Health);
-                sw.WriteLine(ReproductionStage);
+                sw.WriteLine(Height);
+                sw.WriteLine(LowestLeaves);
                 sw.WriteLine(StrengthShoots);
                 sw.WriteLine(StrengthRoots);
                 sw.WriteLine(StrengthTrunk);
-                sw.WriteLine(ActiveEnergy);
-                sw.WriteLine(StoredEnergy);
                 sw.WriteLine(Width);
-                sw.WriteLine(Height);
-                sw.WriteLine(Depth);
-                sw.WriteLine(LowestLeaves);
             }
             Genes.Save(new DirectoryInfo(Path.Combine(directory.FullName, "Genes.txt")));
 
@@ -138,6 +136,34 @@ namespace Plant_Evolution_Simulation.Code
                 seed.Save(directory.CreateSubdirectory($"Seed_{i.ToString("D3")}"));
                 i++;
             }
+        }
+
+        public static Plant Load(DirectoryInfo directory)
+        {
+            Plant plant;
+            using (StreamReader sr = new StreamReader(Path.Combine(directory.FullName, "Plant.txt")))
+            {
+                plant = new(Genome.Load(new DirectoryInfo(Path.Combine(directory.FullName, "Genes.txt"))))
+                {
+                    Age = Convert.ToInt16(sr.ReadLine()),
+                    Depth = Convert.ToInt16(sr.ReadLine()),
+                    EnergyActive = Convert.ToInt16(sr.ReadLine()),
+                    EnergyStored = Convert.ToInt16(sr.ReadLine()),
+                    Generation = Convert.ToInt16(sr.ReadLine()),
+                    Health = Convert.ToInt16(sr.ReadLine()),
+                    Height = Convert.ToInt16(sr.ReadLine()),
+                    LowestLeaves = Convert.ToInt16(sr.ReadLine()),
+                    StrengthRoots = Convert.ToInt16(sr.ReadLine()),
+                    StrengthShoots = Convert.ToInt16(sr.ReadLine()),
+                    StrengthTrunk = Convert.ToInt16(sr.ReadLine()),
+                    Width = Convert.ToInt16(sr.ReadLine())
+                };
+            }
+            foreach (DirectoryInfo plantDirectory in directory.GetDirectories())
+            {
+                plant.Seeds.Add(Offspring.Load(directory));
+            }
+            return plant;
         }
     }
 }

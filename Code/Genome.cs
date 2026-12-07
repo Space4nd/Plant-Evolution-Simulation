@@ -25,27 +25,6 @@ namespace Plant_Evolution_Simulation.Code
         {
         }
 
-        public void Load(DirectoryInfo directory)
-        {
-            using (StreamReader sr = new(directory.FullName))
-            {
-                SunlightAbsorptionEfficiency = Convert.ToDouble(sr.ReadLine());
-                TemperatureOptimal = Convert.ToDouble(sr.ReadLine());
-                TemperatureRange = Convert.ToInt16(sr.ReadLine());
-                WaterOptimal = Convert.ToDouble(sr.ReadLine());
-                WaterRange = Convert.ToInt16(sr.ReadLine());
-                MaxHealth = Convert.ToDouble(sr.ReadLine());
-                ReproductionStages = Convert.ToInt16(sr.ReadLine());
-                OffspringMaxAge = Convert.ToInt16(sr.ReadLine());
-                ReproductionAge = Convert.ToInt16(sr.ReadLine());
-                PriorityHealth = Convert.ToDouble(sr.ReadLine());
-                PriorityReproduction = Convert.ToDouble(sr.ReadLine());
-                PriorityStore = Convert.ToInt16(sr.ReadLine());
-                PriorityGrowthShoots = Convert.ToInt16(sr.ReadLine());
-                PriorityGrowthRoots = Convert.ToInt16(sr.ReadLine());
-            }
-        }
-
         public void Save(DirectoryInfo directory)
         {
             using (StreamWriter sw = new StreamWriter(directory.FullName, false))
@@ -64,6 +43,29 @@ namespace Plant_Evolution_Simulation.Code
                 sw.WriteLine(PriorityStore);
                 sw.WriteLine(PriorityGrowthShoots);
             }
+        }
+
+        public static Genome Load(DirectoryInfo directory)
+        {
+            Genome genes = new();
+            using (StreamReader sr = new(directory.FullName))
+            {
+                genes.SunlightAbsorptionEfficiency = Convert.ToDouble(sr.ReadLine());
+                genes.TemperatureOptimal = Convert.ToDouble(sr.ReadLine());
+                genes.TemperatureRange = Convert.ToInt16(sr.ReadLine());
+                genes.WaterOptimal = Convert.ToDouble(sr.ReadLine());
+                genes.WaterRange = Convert.ToInt16(sr.ReadLine());
+                genes.MaxHealth = Convert.ToDouble(sr.ReadLine());
+                genes.ReproductionStages = Convert.ToInt16(sr.ReadLine());
+                genes.OffspringMaxAge = Convert.ToInt16(sr.ReadLine());
+                genes.ReproductionAge = Convert.ToInt16(sr.ReadLine());
+                genes.PriorityHealth = Convert.ToDouble(sr.ReadLine());
+                genes.PriorityReproduction = Convert.ToDouble(sr.ReadLine());
+                genes.PriorityStore = Convert.ToDouble(sr.ReadLine());
+                genes.PriorityGrowthShoots = Convert.ToDouble(sr.ReadLine());
+                genes.PriorityGrowthRoots = Convert.ToDouble(sr.ReadLine());
+            }
+            return genes;
         }
     }
 }

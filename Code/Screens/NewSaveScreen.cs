@@ -39,6 +39,10 @@ namespace Plant_Evolution_Simulation.Code.Screens
                 buttonTab3.Enabled = false;
                 buttonTab4.Enabled = false;
                 panel1.BringToFront();
+                (Parent as MainForm).ApplyThemeChild(buttonTab1);
+                (Parent as MainForm).ApplyThemeChild(buttonTab2);
+                (Parent as MainForm).ApplyThemeChild(buttonTab3);
+                (Parent as MainForm).ApplyThemeChild(buttonTab4);
                 GenerationStatusChanged(-1);
                 t.GenerationStatus_Event += GenerationStatusChanged;
                 t.Seed = Convert.ToInt16(textBoxSeed.Text);
@@ -70,7 +74,6 @@ namespace Plant_Evolution_Simulation.Code.Screens
             else
             {
                 Directory.Create();
-                Directory.CreateSubdirectory("Data");
                 Directory.CreateSubdirectory("Images");
                 NewTerrainEvent.Invoke(t);
             }
@@ -220,7 +223,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
                         trackBar6.Value = 23;
                         trackBar7.Value = 81;
                         trackBar8.Value = 100;
-                        trackBar9.Value = 40;
+                        trackBar9.Value = 35;
                         trackBar10.Value = 70;
                         break;
                     case '3':

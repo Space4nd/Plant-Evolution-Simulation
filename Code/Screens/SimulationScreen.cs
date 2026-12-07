@@ -24,6 +24,7 @@ namespace Plant_Evolution_Simulation
 
         private void ButtonBack_Click(object sender, EventArgs e)
         {
+            buttonSave.PerformClick();
             (Parent as MainForm).SwitchScreen(new StartScreen());
         }
 
@@ -51,7 +52,7 @@ namespace Plant_Evolution_Simulation
 
         private void ButtonGraphCreate_Click(object sender, EventArgs e)
         {
-            Graph g = new(Terrain, (GraphMetrics)(comboBox4.SelectedIndex - 1), (GraphAxis)(comboBox5.SelectedIndex - 1), trackBar1.Value, (int)Math.Round(Terrain.Height * (90 - trackBar2.Value) / 180.0), (int)Math.Round(Terrain.Width * (180 - trackBar2.Value) / 360.0));
+            Graph g = new(Terrain, (GraphMetrics)(comboBox4.SelectedIndex - 1), (GraphAxis)(comboBox5.SelectedIndex - 1), trackBar1.Value, (int)Math.Round(Terrain.Height * (90 - trackBar2.Value) / 180.0), (int)Math.Round(Terrain.Width * (trackBar3.Value + 180) / 360.0));
             Terrain.Graphs.Add(g);
             g.Show();
             LoadGraphs();
@@ -62,7 +63,7 @@ namespace Plant_Evolution_Simulation
             comboBox2.Items.Clear();
             comboBox2.Items.Add("(Select Image)");
             comboBox2.SelectedIndex = 0;
-            foreach (FileInfo file in new DirectoryInfo(Path.Combine(Terrain.Directory.Parent.FullName, "Images")).GetFiles())
+            foreach (FileInfo file in new DirectoryInfo(Path.Combine(Terrain.Directory.FullName, "Images")).GetFiles())
             {
                 comboBox2.Items.Add(file.Name);
             }
@@ -84,12 +85,20 @@ namespace Plant_Evolution_Simulation
             if (comboBox2.SelectedIndex == 0 || comboBox2.SelectedItem is not string fileName)
                 return;
 
-            string imagePath = Path.Combine(Terrain.Directory.Parent.FullName, "Images", fileName);
+            string imagePath = Path.Combine(Terrain.Directory.FullName, "Images", fileName);
 
             if (!File.Exists(imagePath))
                 return;
 
             Process.Start(new ProcessStartInfo(imagePath) { UseShellExecute = true });
+        }
+        private void ButtonImageDelete_Click(object sender, EventArgs e)
+        {
+            if (comboBox2.SelectedIndex == 0 || comboBox2.SelectedItem is not string fileName)
+                return;
+
+            File.Delete(Path.Combine(Terrain.Directory.FullName, "Images", fileName));
+            LoadImages();
         }
 
         private void ButtonGraphLoad_Click(Object sender, EventArgs e)
@@ -111,7 +120,7 @@ namespace Plant_Evolution_Simulation
 
         private void ButtonDeleteSave(object sender, EventArgs e)
         {
-            Terrain.Directory.Parent.Delete(true);
+            Terrain.Directory.Delete(true);
             (Parent as MainForm).SwitchScreen(new StartScreen());
         }
 
@@ -205,6 +214,36 @@ namespace Plant_Evolution_Simulation
                 label2.Text = $"{trackBar2.Value} °";
                 label3.Text = $"{trackBar3.Value} °";
             }
+        }
+
+        private void ButtonSave_Click(object sender, EventArgs e)
+        {
+            (new DirectoryInfo(Path.Combine(Terrain.Directory.FullName, "Graphs"))).Delete(true);
+            (new DirectoryInfo(Path.Combine(Terrain.Directory.FullName, "Terrain"))).Delete(true);
+            Terrain.Save();
+        }
+
+        private void TextBoxStep_TextChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                int value = Convert.ToInt16((sender as TextBox).Text);
+                if (value <= 0)
+                    throw new ArgumentException();
+                (Parent as MainForm).ApplyThemeChild(sender as TextBox);
+                buttonStep.Enabled = true;
+            }
+            catch 
+            {
+                (sender as TextBox).BackColor = MainForm.Danger[MainForm.LightDark];
+                buttonStep.Enabled = false;
+            }
+        }
+
+        private void ButtonStep_Click(object sender, EventArgs e)
+        {
+            for (int i = 0; i < Convert.ToInt16(textBoxStep.Text); i++)
+                Terrain.Step();
         }
     }
 }

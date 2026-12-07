@@ -35,5 +35,19 @@ namespace Plant_Evolution_Simulation.Code
             }
             Genes.Save(new DirectoryInfo(Path.Combine(directory.FullName, "Genes.txt")));
         }
+
+        public static Offspring Load(DirectoryInfo directory)
+        {
+            Offspring seed;
+            using (StreamReader sr = new StreamReader(Path.Combine(directory.FullName, "Seed.txt")))
+            {
+                seed = new(Genome.Load(new DirectoryInfo(Path.Combine(directory.FullName, "Genes.txt"))))
+                {
+                    Age = Convert.ToInt16(sr.ReadLine()),
+                    Stage = Convert.ToInt16(sr.ReadLine())
+                };
+            }
+            return seed;
+        }
     }
 }

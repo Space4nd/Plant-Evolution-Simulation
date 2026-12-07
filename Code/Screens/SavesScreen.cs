@@ -1,4 +1,5 @@
-﻿using Plant_Evolution_Simulation.Code.Screens;
+﻿using Plant_Evolution_Simulation.Code;
+using Plant_Evolution_Simulation.Code.Screens;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -56,8 +57,9 @@ namespace Plant_Evolution_Simulation
                 }
                 else
                 {
-                    //(Parent as MainForm).SwitchScreen(new SimulationScreen());
-                    throw new NotImplementedException();
+                    Terrain terrain = new Terrain(new DirectoryInfo($"..\\..\\..\\Saves\\Save_{index}"));
+                    terrain.Load();
+                    (Parent as MainForm).SwitchScreen(new SimulationScreen(terrain));
                 }
             }
         }

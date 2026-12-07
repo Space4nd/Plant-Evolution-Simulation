@@ -50,6 +50,9 @@
             label4 = new Label();
             label5 = new Label();
             label6 = new Label();
+            buttonSave = new Button();
+            textBoxStep = new TextBox();
+            buttonStep = new Button();
             ((System.ComponentModel.ISupportInitialize)trackBar1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar2).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar3).BeginInit();
@@ -120,6 +123,7 @@
             buttonImageDelete.TabIndex = 16;
             buttonImageDelete.Text = "Delete Image";
             buttonImageDelete.UseVisualStyleBackColor = true;
+            buttonImageDelete.Click += ButtonImageDelete_Click;
             // 
             // buttonGraphLoad
             // 
@@ -237,7 +241,7 @@
             buttonDeleteSave.Name = "buttonDeleteSave";
             buttonDeleteSave.Size = new Size(120, 40);
             buttonDeleteSave.TabIndex = 28;
-            buttonDeleteSave.Text = "Delete Save";
+            buttonDeleteSave.Text = "Delete File";
             buttonDeleteSave.UseVisualStyleBackColor = true;
             buttonDeleteSave.Click += ButtonDeleteSave;
             // 
@@ -268,10 +272,41 @@
             label6.TabIndex = 29;
             label6.Text = "Lon Filter";
             // 
+            // buttonSave
+            // 
+            buttonSave.Location = new Point(551, 407);
+            buttonSave.Name = "buttonSave";
+            buttonSave.Size = new Size(120, 40);
+            buttonSave.TabIndex = 32;
+            buttonSave.Text = "Save File";
+            buttonSave.UseVisualStyleBackColor = true;
+            buttonSave.Click += ButtonSave_Click;
+            // 
+            // textBox1
+            // 
+            textBoxStep.Location = new Point(416, 224);
+            textBoxStep.Name = "textBoxStep";
+            textBoxStep.Size = new Size(125, 27);
+            textBoxStep.TabIndex = 33;
+            textBoxStep.TextChanged += TextBoxStep_TextChanged;
+            // 
+            // button1
+            // 
+            buttonStep.Location = new Point(416, 257);
+            buttonStep.Name = "button1";
+            buttonStep.Size = new Size(125, 42);
+            buttonStep.TabIndex = 34;
+            buttonStep.Text = "Step Days";
+            buttonStep.UseVisualStyleBackColor = true;
+            buttonStep.Click += ButtonStep_Click;
+            // 
             // SimulationScreen
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(buttonStep);
+            Controls.Add(textBoxStep);
+            Controls.Add(buttonSave);
             Controls.Add(label4);
             Controls.Add(label5);
             Controls.Add(label6);
@@ -326,5 +361,8 @@
         private Label label4;
         private Label label5;
         private Label label6;
+        private Button buttonSave;
+        private TextBox textBoxStep;
+        private Button buttonStep;
     }
 }

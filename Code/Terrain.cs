@@ -84,13 +84,12 @@ namespace Plant_Evolution_Simulation.Code
                 }
                 Step();
             }// simulate one full year to decide biomes
+
             for (int row = 0; row < Height; row++)
             {
                 for (int col = 0; col < Width; col++)
                 {
-                    Genome genome = new ();
-                    genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"));
-                    terrain[row, col].Germinate(new Plant(genome));
+                    terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
                 }
             }
             GenerationStatus_Event.Invoke(5);
@@ -353,7 +352,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Altitude_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Altitude_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -395,7 +394,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Temperature_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Temperature_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -425,7 +424,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Cloud_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Cloud_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -450,7 +449,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.Parent.FullName, $"Images\\Biome_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Biome_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -614,6 +613,64 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Load()
         {
+            using (StreamReader sr = new StreamReader(Path.Combine(Directory.FullName, "Terrain\\Terrain.txt")))
+            {
+                Height = Convert.ToInt16(sr.ReadLine());
+                Seed = Convert.ToInt16(sr.ReadLine());
+                AltitudeRange = Convert.ToInt16(sr.ReadLine());
+                AmplitudePercentageChange = Convert.ToDouble(sr.ReadLine());
+                AxialTilt = Convert.ToDouble(sr.ReadLine());
+                CloudHumidityCutOff = Convert.ToDouble(sr.ReadLine());
+                DayOffset = Convert.ToInt16(sr.ReadLine());
+                EarthSunDist = Convert.ToDouble(sr.ReadLine());
+                FrequencyInitial = Convert.ToDouble(sr.ReadLine());
+                FrequencyPercentageChange = Convert.ToDouble(sr.ReadLine());
+                HumidityBaseline = Convert.ToDouble(sr.ReadLine());
+                HumidityDistanceLimit = Convert.ToInt16(sr.ReadLine());
+                PrecipitationMax = Convert.ToDouble(sr.ReadLine());
+                RainHumidityCutOff = Convert.ToDouble(sr.ReadLine());
+                SeaLevel = Convert.ToInt16(sr.ReadLine());
+                SolarConstant = Convert.ToInt16(sr.ReadLine());
+                TemperatureAvg = Convert.ToInt16(sr.ReadLine());
+                TemperatureRange = Convert.ToInt16(sr.ReadLine());
+                YearLength = Convert.ToInt16(sr.ReadLine());
+                IsNoon = Convert.ToBoolean(sr.ReadLine());
+                TotalDays = Convert.ToInt16(sr.ReadLine());
+            }
+            Perlin = new SimplexPerlin(Seed, LibNoise.NoiseQuality.Standard);
+            using (StreamReader reader = new StreamReader(Path.Combine(Directory.FullName, "Terrain\\WeatherTable.txt")))
+            {
+                string[] dimensions = reader.ReadLine().Split(' ');
+
+                int x = int.Parse(dimensions[0]);
+                int y = int.Parse(dimensions[1]);
+                int z = int.Parse(dimensions[2]);
+
+                WeatherTable = new double[x, y, z];
+
+                // Read values
+                for (int i = 0; i < x; i++)
+                {
+                    for (int j = 0; j < y; j++)
+                    {
+                        for (int k = 0; k < z; k++)
+                        {
+                            WeatherTable[i, j, k] = double.Parse(reader.ReadLine());
+                        }
+                    }
+                }
+            }
+            for (int i = 0; i < Height; i++)
+            {
+                for (int j = 0; j < Width; j++)
+                {
+                    terrain[i, j] = Code.Tile.Load(new DirectoryInfo($"Tile_{i.ToString("D3")}_{j.ToString("D3")}"));
+                }
+            }
+            foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
+            {
+                Graphs.Add(Graph.Load(this, directory));
+            }
         }
     }
 }
