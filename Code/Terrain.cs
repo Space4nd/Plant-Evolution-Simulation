@@ -297,14 +297,14 @@ namespace Plant_Evolution_Simulation.Code
                     }
                     #endregion
 
-                    double noise = GetNoise(tile, 3, 2, 0, TotalDays * 0.5);
+                    double noise = GetNoise(tile, 5, 2, 0, TotalDays * 0.5);
                     double humidity = (tile.WaterPotential * (HumidityBaseline + (1 - HumidityBaseline) * sunlightFactor) + 0.5 * noise) / 2;
                     tile.Humidity = humidity;
 
                     #region CLOUDS and RAIN
-                    tile.CloudCoverage = humidity > CloudHumidityCutOff ? Math.Clamp((humidity - CloudHumidityCutOff) * (GetNoise(tile, 5, 3, 0, TotalDays * 0.5) / 4 + 0.5) / (1 - CloudHumidityCutOff), 0, 1) : 0;
+                    tile.CloudCoverage = humidity > CloudHumidityCutOff ? Math.Clamp((humidity - CloudHumidityCutOff) / (1 - CloudHumidityCutOff), 0, 1) : 0;
 
-                    tile.Precipitation = PrecipitationMax * (humidity > RainHumidityCutOff ? Math.Clamp((humidity - RainHumidityCutOff) * (GetNoise(tile, 5, 4, 0, TotalDays * 0.5) / 4 + 0.5) / (1 - RainHumidityCutOff), 0, 1) : 0);
+                    tile.Precipitation = humidity > RainHumidityCutOff ? PrecipitationMax * Math.Clamp((humidity - RainHumidityCutOff) / (1.5 - RainHumidityCutOff), 0, 1) : 0;
                     // Annual Precipitation
                     if (IsNoon)
                     {

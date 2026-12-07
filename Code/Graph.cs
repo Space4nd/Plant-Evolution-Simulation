@@ -10,12 +10,14 @@ namespace Plant_Evolution_Simulation.Code
     {
         Altitude,                   // Latitude / Longitude axis only
         Climate,                    // 2 series: Temperature + Rainfall (rainfall on secondary Y axis)
+        Sunlight,
         PlantCount,                 // total
         PlantHealth,
         PlantHeight,                // 2 series: Avg Height + Avg Lowest Leaves
         PlantWidth,
         PlantDepth,
         PlantStoredEnergy,
+        PlantSeeds,
         Gene_SunlightAbsorption,
         Gene_TemperatureOptimal,
         Gene_TemperatureRange,
@@ -152,6 +154,9 @@ namespace Plant_Evolution_Simulation.Code
                     sums[0] += live ? tile.Temperature : tile.Biotemperature;
                     sums[1] += live ? tile.Precipitation : tile.PrecipitationAnnual;
                     return 1;
+                case GraphMetrics.Sunlight:
+                    sums[0] += tile.Sunlight;
+                    return 1;
                 case GraphMetrics.PlantCount:
                     sums[0] += tile.Plants.Count;
                     return 1;
@@ -177,6 +182,9 @@ namespace Plant_Evolution_Simulation.Code
                         break;
                     case GraphMetrics.PlantStoredEnergy:
                         sums[0] += plant.EnergyStored;
+                        break;
+                    case GraphMetrics.PlantSeeds:
+                        sums[0] += plant.Seeds.Count;
                         break;
                     case GraphMetrics.Gene_SunlightAbsorption:
                         sums[0] += plant.Genes.SunlightAbsorptionEfficiency;

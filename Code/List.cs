@@ -14,23 +14,29 @@ namespace Plant_Evolution_Simulation.Code
         public List()
         {
             Count = 0;
-            list = new T[Count];
+            list = new T[100];
         }
 
-        public T[] Array() { return list; }
+        public T[] Array(int? index = null)
+        {
+            return list[0..(index ?? Count)]; 
+        }
 
         public T Item(int pos) { return list[pos]; }
 
         public void Add(T item)
         {
-            Count++;
-            T[] temporaryArray = new T[Count];
-            for (int i = 0; i < Count - 1; i++)
+            if (Count >= list.Length)
             {
-                temporaryArray[i] = list[i];
+                T[] temporaryArray = new T[Count + 100];
+                for (int i = 0; i < Count; i++)
+                {
+                    temporaryArray[i] = list[i];
+                }
+                list = temporaryArray;
             }
-            temporaryArray[Count - 1] = item;
-            list = temporaryArray;
+            list[Count] = item;
+            Count++;
         }
 
         public int[] Find(T element)
@@ -48,18 +54,21 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Remove(int pos)
         {
-            Count--;
-            for(int i = 0; i < Count; i++)
+            for(int i = 0; i < Count - 1; i++)
             {
                 if (i >= pos)
                     list[i] = list[i + 1];
             }
-            T[] temporaryList = new T[Count];
-            for (int i = 0; i < Count; i++)
+            Count--;
+            if (Count < list.Length - 150 && list.Length > 150)
             {
-                temporaryList[i] = list[i];
+                T[] temporaryList = new T[list.Length - 150];
+                for (int i = 0; i < Count; i++)
+                {
+                    temporaryList[i] = list[i];
+                }
+                list = temporaryList;
             }
-            list = temporaryList;
             return;
         }
 

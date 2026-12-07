@@ -61,10 +61,14 @@ namespace Plant_Evolution_Simulation.Code
                 Health += healthGain;
             }
 
+            energy = EnergyActive * Genes.PriorityStore;
+            EnergyStored = energy;
+            EnergyActive -= energy;
+
             if (ReproductionEligible)
             {
-                energy = EnergyActive * Genes.PriorityReproduction;
-                double cost = Genes.PriorityReproduction;
+                energy = EnergyActive * Genes.PrioritySeeds;
+                double cost = Genes.PrioritySeeds * Genes.MaxHealth;
                 Random rand = new();
                 foreach(Offspring seed in Seeds.Array())
                 {
@@ -84,19 +88,17 @@ namespace Plant_Evolution_Simulation.Code
                     }
                     else // kill seed if no more energy
                     {
-                        Seeds.Remove(seed);
+                        continue;
                     }
                 }
+                cost *= 2;
                 while (energy / cost > 0)
                 {
-                    Seeds.Add(new(Genes));
+                    Seeds.Add(new(Genes.Mutate()));
                     energy -= cost;
                 }
-                EnergyActive += energy - EnergyActive * Genes.PriorityReproduction;
+                EnergyActive += energy - EnergyActive * Genes.PrioritySeeds;
             }
-            energy = EnergyActive * Genes.PriorityStore;
-            EnergyStored = energy;
-            EnergyActive -= energy;
 
 
             energy = EnergyActive * Genes.PriorityGrowthShoots;

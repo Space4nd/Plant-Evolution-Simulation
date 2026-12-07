@@ -218,8 +218,10 @@ namespace Plant_Evolution_Simulation
 
         private void ButtonSave_Click(object sender, EventArgs e)
         {
-            (new DirectoryInfo(Path.Combine(Terrain.Directory.FullName, "Graphs"))).Delete(true);
-            (new DirectoryInfo(Path.Combine(Terrain.Directory.FullName, "Terrain"))).Delete(true);
+            if (Directory.Exists(Path.Combine(Terrain.Directory.FullName, "Graphs")))
+                Directory.Delete(Path.Combine(Terrain.Directory.FullName, "Graphs"), true);
+            if (Directory.Exists(Path.Combine(Terrain.Directory.FullName, "Terrain")))
+                Directory.Delete(Path.Combine(Terrain.Directory.FullName, "Terrain"), true);
             Terrain.Save();
         }
 

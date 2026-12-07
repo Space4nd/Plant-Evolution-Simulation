@@ -3,8 +3,11 @@
  - Change sunlight so 2 faces in full light and 2 in partial light based on declination
 
 Plant.cs:
- - Grow roots
- - Change lowest leaves
+ - Grow
+ - Add health damage
+	- Sunlight
+	- Water
+	- Temperature
 
 Offspring.cs
  - Add mutation of genes
