@@ -85,7 +85,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Update() // called by terrain.step
         {
-            if (Axis != GraphAxis.Time || Terrain.TotalDays % Step != 0 || !Terrain.IsNoon)
+            if (Axis != GraphAxis.Time || Terrain.TotalDays % Step != 0)
                 return;
 
             Tile tile = Terrain.Tile(LatFilter.Value, LonFilter.Value);
@@ -208,7 +208,7 @@ namespace Plant_Evolution_Simulation.Code
                         sums[0] += plant.Genes.ReproductionStages;
                         break;
                     case GraphMetrics.Gene_OffspringMaxAge:
-                        sums[0] += plant.Genes.OffspringMaxAge;
+                        sums[0] += plant.Genes.ReproductionAgePerStage;
                         break;
                     case GraphMetrics.Gene_ReproductionAge:
                         sums[0] += plant.Genes.ReproductionAge;

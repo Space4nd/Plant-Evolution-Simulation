@@ -35,16 +35,22 @@ namespace Plant_Evolution_Simulation
                 case 0:
                     break;
                 case 1:
-                    Terrain.Image_Altitude(false);
+                    Terrain.Image_Altitude();
                     break;
                 case 2:
-                    Terrain.Image_Temperature(false);
+                    Terrain.Image_Biome();
                     break;
                 case 3:
                     Terrain.Image_Cloud();
                     break;
                 case 4:
-                    Terrain.Image_Biome();
+                    Terrain.Image_PlantCount();
+                    break;
+                case 5:
+                    Terrain.Image_Sunlight();
+                    break;
+                case 6:
+                    Terrain.Image_Temperature(false);
                     break;
             }
             LoadImages();
@@ -92,6 +98,7 @@ namespace Plant_Evolution_Simulation
 
             Process.Start(new ProcessStartInfo(imagePath) { UseShellExecute = true });
         }
+
         private void ButtonImageDelete_Click(object sender, EventArgs e)
         {
             if (comboBox2.SelectedIndex == 0 || comboBox2.SelectedItem is not string fileName)

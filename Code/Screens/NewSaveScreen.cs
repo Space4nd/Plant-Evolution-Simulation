@@ -6,15 +6,14 @@ namespace Plant_Evolution_Simulation.Code.Screens
     {
         public event Action<Terrain> NewTerrainEvent;
         private Terrain t;
-        private DirectoryInfo Directory;
-        private int SaveFolder;
+        private DirectoryInfo SaveDirectory;
 
         public NewSaveScreen(int saveFolder)
         {
-            SaveFolder = saveFolder;
             InitializeComponent();
             this.Paint += new PaintEventHandler(StartPaint);
             textBoxSeed.Text = $"{new Random().Next(-32768, 32767)}";
+            SaveDirectory = new($"..\\..\\..\\Saves\\Save_{saveFolder}");
         }
 
         private void StartPaint(object sender, PaintEventArgs e)
@@ -28,8 +27,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
         {
             if (sender is Button button && button.Text == "Create!")
             {
-                Directory = new($"..\\..\\..\\Saves\\Save_{SaveFolder}");
-                t = new(Directory);
+                t = new(SaveDirectory);
                 buttonTab1.Height = 31;
                 buttonTab2.Height = 31;
                 buttonTab3.Height = 31;
@@ -73,8 +71,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
             }
             else
             {
-                Directory.Create();
-                Directory.CreateSubdirectory("Images");
+                SaveDirectory.CreateSubdirectory("Images");
                 NewTerrainEvent.Invoke(t);
             }
         }
@@ -97,6 +94,9 @@ namespace Plant_Evolution_Simulation.Code.Screens
 
         private void ButtonTab_Click(object sender, EventArgs e)
         {
+            if (Directory.Exists(SaveDirectory.FullName))
+                SaveDirectory.Delete(true);
+
             buttonCreate.Text = "Create!";
             buttonTab1.Height = 31;
             buttonTab2.Height = 31;

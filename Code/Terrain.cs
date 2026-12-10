@@ -42,7 +42,6 @@ namespace Plant_Evolution_Simulation.Code
         public int TemperatureRange;
         public int YearLength; // in days
 
-        public bool IsNoon { private set; get; }
         public int TotalDays { private set; get; }
         public int Day => (TotalDays - 1) % YearLength + 1; 
         public int Year => (TotalDays - Day) / YearLength;
@@ -55,15 +54,14 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Generate()
         {
-            GenerationStatus_Event.Invoke(0);
+            GenerationStatus_Event?.Invoke(0);
             Perlin = new SimplexPerlin(Seed, LibNoise.NoiseQuality.Standard);
             terrain = new Tile[Height, Width];
             WeatherTable = new double[YearLength, Height, 3]; // Insolation, Day Length, Base Temperature
             Weather_WeatherTable();
 
             InitArray();
-            GenerationStatus_Event.Invoke(1);
-            IsNoon = false;
+            GenerationStatus_Event?.Invoke(1);
             TotalDays = 0;
 
             for (int i = 0; i < YearLength * 2; i++)
@@ -71,13 +69,13 @@ namespace Plant_Evolution_Simulation.Code
                 switch (Math.Round(i / (double)YearLength, 1))
                 {
                     case (0.2):
-                        GenerationStatus_Event.Invoke(2);
+                        GenerationStatus_Event?.Invoke(2);
                         break;
                     case (0.6):
-                        GenerationStatus_Event.Invoke(3);
+                        GenerationStatus_Event?.Invoke(3);
                         break;
                     case (0.9):
-                        GenerationStatus_Event.Invoke(4);
+                        GenerationStatus_Event?.Invoke(4);
                         break;
                     default:
                         break;
@@ -85,14 +83,42 @@ namespace Plant_Evolution_Simulation.Code
                 Step();
             }// simulate one full year to decide biomes
 
+            Directory.Create();
+            using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Terrain.txt"), false))
+            {
+                sw.WriteLine(Height);
+                sw.WriteLine(Seed);
+                sw.WriteLine(AltitudeRange);
+                sw.WriteLine(AmplitudePercentageChange);
+                sw.WriteLine(AxialTilt);
+                sw.WriteLine(CloudHumidityCutOff);
+                sw.WriteLine(DayOffset);
+                sw.WriteLine(EarthSunDist);
+                sw.WriteLine(FrequencyInitial);
+                sw.WriteLine(FrequencyPercentageChange);
+                sw.WriteLine(HumidityBaseline);
+                sw.WriteLine(HumidityDistanceLimit);
+                sw.WriteLine(PrecipitationMax);
+                sw.WriteLine(RainHumidityCutOff);
+                sw.WriteLine(SeaLevel);
+                sw.WriteLine(SolarConstant);
+                sw.WriteLine(TemperatureAvg);
+                sw.WriteLine(TemperatureRange);
+                sw.WriteLine(YearLength);
+                sw.WriteLine(TotalDays);
+            }
+            Save();
+
             for (int row = 0; row < Height; row++)
             {
                 for (int col = 0; col < Width; col++)
                 {
-                    terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
+                    if (terrain[row, col].Altitude > 0)
+                        terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
                 }
             }
-            GenerationStatus_Event.Invoke(5);
+
+            GenerationStatus_Event?.Invoke(5);
         }
 
         public Tile Tile(int lat, int lon)
@@ -129,7 +155,7 @@ namespace Plant_Evolution_Simulation.Code
             {
                 for (int lon = 0; lon < Width; lon++)
                 {
-                    terrain[lat, lon] = new Tile(Directory.CreateSubdirectory($"{lat.ToString("D3")}_{lon.ToString("D3")}"), (0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
+                    terrain[lat, lon] = new Tile((0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
 
                     double altitude = GetNoise(terrain[lat, lon], 8, 0, 0, 0);
                     maxAltitude = Math.Max(maxAltitude, altitude);
@@ -259,7 +285,7 @@ namespace Plant_Evolution_Simulation.Code
                     Tile tile = terrain[latitude, longitude];
                     #region Sunlight
                     int daylightHours = (int)Convert.ToInt16(WeatherTable[Day - 1, latitude, 1]);
-                    double sun = IsNoon ? (1 - 0.4 * terrain[latitude, longitude].CloudCoverage * daylightHours / 24) * WeatherTable[Day - 1, latitude, 0] : 0;
+                    double sun = (1 - 0.4 * terrain[latitude, longitude].CloudCoverage * daylightHours / 24) * WeatherTable[Day - 1, latitude, 0];
                     tile.Sunlight = sun * (1 - terrain[latitude, longitude].Albedo);
                     tile.DaylightHours = daylightHours;
 
@@ -268,32 +294,20 @@ namespace Plant_Evolution_Simulation.Code
 
                     #region TEMPERATURE
                     double temperature = WeatherTable[Day - 1, latitude, 2] + 10 * GetNoise(tile, 2, 1, 0, TotalDays / 2.0) - 0.0065 * Math.Max(tile.Altitude, 0);
-                    if (IsNoon)
-                        temperature += 0.025 * tile.Sunlight;
-                    else
-                        temperature -= (1 - tile.CloudCoverage);
+                    temperature += 0.025 * tile.Sunlight - (1 - tile.CloudCoverage);
                     tile.Temperature = 0.7 * temperature;
                     // Biotemperature
-                    if (IsNoon)
+                    if (temperature < 0)
+                        temperature = 0;
+                    else if (temperature > 30)
+                        temperature = 30;
+
+                    terrain[latitude, longitude].BiotemperatureSum += temperature;
+
+                    if (Day == YearLength)
                     {
-                        terrain[latitude, longitude].BiotemperatureNoon = temperature;
-                    }
-                    else
-                    {
-                        double dailyMean = (terrain[latitude, longitude].BiotemperatureNoon + temperature) / 2;
-
-                        if (dailyMean < 0)
-                            dailyMean = 0;
-                        else if (dailyMean > 30)
-                            dailyMean = 30;
-
-                        terrain[latitude, longitude].BiotemperatureSum += dailyMean;
-
-                        if (Day == YearLength)
-                        {
-                            terrain[latitude, longitude].Biotemperature = terrain[latitude, longitude].BiotemperatureSum / YearLength;
-                            terrain[latitude, longitude].BiotemperatureSum = 0;
-                        }
+                        terrain[latitude, longitude].Biotemperature = terrain[latitude, longitude].BiotemperatureSum / YearLength;
+                        terrain[latitude, longitude].BiotemperatureSum = 0;
                     }
                     #endregion
 
@@ -306,15 +320,12 @@ namespace Plant_Evolution_Simulation.Code
 
                     tile.Precipitation = humidity > RainHumidityCutOff ? PrecipitationMax * Math.Clamp((humidity - RainHumidityCutOff) / (1.5 - RainHumidityCutOff), 0, 1) : 0;
                     // Annual Precipitation
-                    if (IsNoon)
-                    {
-                        tile.PrecipitationSum += tile.Precipitation;
+                    tile.PrecipitationSum += tile.Precipitation;
 
-                        if (Day == YearLength)               // last night step of the year
-                        {
-                            tile.PrecipitationAnnual = tile.PrecipitationSum;
-                            tile.PrecipitationSum = 0;
-                        }
+                    if (Day == YearLength)               // last night step of the year
+                    {
+                        tile.PrecipitationAnnual = tile.PrecipitationSum;
+                        tile.PrecipitationSum = 0;
                     }
                     #endregion  
                 }
@@ -322,7 +333,7 @@ namespace Plant_Evolution_Simulation.Code
         }
 
         #region Images
-        public void Image_Altitude(bool includeOceans)
+        public void Image_Altitude()
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
             for (int longitude = 0; longitude < Width; longitude++)
@@ -330,17 +341,20 @@ namespace Plant_Evolution_Simulation.Code
                 for (int latitude = 0; latitude < Height; latitude++)
                 {
                     double hue;
-                    double lum = 0.6;
-                    if (includeOceans)
+                    double lum;
+                    double altitude = terrain[latitude, longitude].Altitude;
+                    if (altitude > 0)
                     {
-                        hue = 240 * (terrain[latitude, longitude].Altitude + SeaLevel) / 19700.0;
+                        hue = 360 * altitude / (AltitudeRange - SeaLevel);
+                        lum = 0.6 + 0.4 * altitude / (AltitudeRange - SeaLevel);
                     }
                     else
                     {
-                        hue = 240 * Math.Max(terrain[latitude, longitude].Altitude, 0) / (19700.0 - SeaLevel);
-                        lum = (terrain[latitude, longitude].Altitude > 0) ? lum : 0;
+                        hue = 360 * (- altitude / SeaLevel);
+                        lum = 0.4 * (1 - altitude / SeaLevel);
                     }
-                    int[] RGB = HSLtoRGB(hue, 0.8, lum);
+
+                    int[] RGB = HSLtoRGB(hue, 1, lum);
                     Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
                     for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
@@ -352,38 +366,21 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Altitude_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Altitude_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
         }
 
-        public void Image_Temperature(bool includeOceans)
+        public void Image_Biome()
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
-            double maxTemp = 0;
-            double minTemp = 0;
 
             for (int longitude = 0; longitude < Width; longitude++)
             {
                 for (int latitude = 0; latitude < Height; latitude++)
                 {
-                    double temp = terrain[latitude, longitude].Temperature;
-                    Color colour;
-                    if (!includeOceans && terrain[latitude, longitude].Altitude < 0)
-                        colour = Color.FromArgb(0, 0, 0);
-                    else
-                    {
-                        int hue;
-                        if (temp > 60)
-                            hue = 0;
-                        else if (temp < -30)
-                            hue = 240;
-                        else
-                            hue = 120 - (int)Math.Round((temp-15) * 2);
-                        int[] RGB = HSLtoRGB(hue, 1, 0.63);
-                        colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
-                    }
+                    Color colour = terrain[latitude, longitude].Biome.Colour;
 
                     for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
                     {
@@ -394,7 +391,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Temperature_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Biome_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -424,13 +421,13 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Cloud_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Cloud_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
         }
 
-        public void Image_Biome()
+        public void Image_Sunlight()
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
 
@@ -438,7 +435,9 @@ namespace Plant_Evolution_Simulation.Code
             {
                 for (int latitude = 0; latitude < Height; latitude++)
                 {
-                    Color colour = terrain[latitude, longitude].Biome.Colour;
+                    Tile tile = terrain[latitude, longitude];
+                    int[] RGB = HSLtoRGB(0, 0, Math.Abs(tile.Sunlight / SolarConstant));
+                    Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
                     for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
                     {
@@ -449,7 +448,83 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Biome_{Year.ToString("D3")}-{Day.ToString("D3")}-{(IsNoon ? "Day" : "Night")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Sunlight_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            if (!File.Exists(path.FullName))
+                bitmap.Save(path.FullName);
+            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
+        }
+
+        public void Image_PlantCount()
+        {
+            var bitmap = new Bitmap(Width * 3, Height * 3);
+            int max = 0;
+            for (int longitude = 0; longitude < Width; longitude++)
+            {
+                for (int latitude = 0; latitude < Height; latitude++)
+                {
+                    max = Math.Max(max, terrain[latitude, longitude].Plants.Count);
+                }
+            }
+
+            for (int longitude = 0; longitude < Width; longitude++)
+            {
+                for (int latitude = 0; latitude < Height; latitude++)
+                {
+                    int[] RGB = HSLtoRGB(0, 0, terrain[latitude, longitude].Plants.Count / max);
+                    Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
+
+                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    {
+                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        {
+                            bitmap.SetPixel(i, j, colour);
+                        }
+                    }
+                }
+            }
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\PlantCount_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            if (!File.Exists(path.FullName))
+                bitmap.Save(path.FullName);
+            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
+        }
+
+        public void Image_Temperature(bool includeOceans)
+        {
+            var bitmap = new Bitmap(Width * 3, Height * 3);
+            double maxTemp = 0;
+            double minTemp = 0;
+
+            for (int longitude = 0; longitude < Width; longitude++)
+            {
+                for (int latitude = 0; latitude < Height; latitude++)
+                {
+                    double temp = terrain[latitude, longitude].Temperature;
+                    Color colour;
+                    if (!includeOceans && terrain[latitude, longitude].Altitude < 0)
+                        colour = Color.FromArgb(0, 0, 0);
+                    else
+                    {
+                        int hue;
+                        if (temp > 60)
+                            hue = 0;
+                        else if (temp < -30)
+                            hue = 240;
+                        else
+                            hue = 120 - (int)Math.Round((temp - 15) * 2);
+                        int[] RGB = HSLtoRGB(hue, 1, 0.63);
+                        colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
+                    }
+
+                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    {
+                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        {
+                            bitmap.SetPixel(i, j, colour);
+                        }
+                    }
+                }
+            }
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Temperature_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -528,9 +603,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Step()
         {
-            if (!IsNoon)
-                TotalDays++;
-            IsNoon = IsNoon ^ true; // xor operation
+            TotalDays++;
 
             Weather_Update();
 
@@ -539,7 +612,7 @@ namespace Plant_Evolution_Simulation.Code
                 for (int longitude = 0; longitude < Width; longitude++)
                 {
                     Tile tile = terrain[latitude, longitude];
-                    if (TotalDays == YearLength && !IsNoon)
+                    if (TotalDays == YearLength)
                         tile.Biome = CompareBiome(tile.Altitude, tile.Biotemperature, tile.PrecipitationAnnual);
                     tile.Update(Day % YearLength / 12 == 0); // update foliage 12 times a year
                 }
@@ -551,69 +624,27 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Save()
         {
-            DirectoryInfo subDirectory = Directory.CreateSubdirectory("Terrain");
-            using (StreamWriter sw = new StreamWriter(Path.Combine(subDirectory.FullName, "Terrain.txt"), false))
-            {
-                sw.WriteLine(Height);
-                sw.WriteLine(Seed);
-                sw.WriteLine(AltitudeRange);
-                sw.WriteLine(AmplitudePercentageChange);
-                sw.WriteLine(AxialTilt);
-                sw.WriteLine(CloudHumidityCutOff);
-                sw.WriteLine(DayOffset);
-                sw.WriteLine(EarthSunDist);
-                sw.WriteLine(FrequencyInitial);
-                sw.WriteLine(FrequencyPercentageChange);
-                sw.WriteLine(HumidityBaseline);
-                sw.WriteLine(HumidityDistanceLimit);
-                sw.WriteLine(PrecipitationMax);
-                sw.WriteLine(RainHumidityCutOff);
-                sw.WriteLine(SeaLevel);
-                sw.WriteLine(SolarConstant);
-                sw.WriteLine(TemperatureAvg);
-                sw.WriteLine(TemperatureRange);
-                sw.WriteLine(YearLength);
-                sw.WriteLine(IsNoon);
-                sw.WriteLine(TotalDays);
-            }
-            using (StreamWriter sw = new StreamWriter(Path.Combine(subDirectory.FullName, "WeatherTable.txt"), false))
-            {
-                int x = WeatherTable.GetLength(0);
-                int y = WeatherTable.GetLength(1);
-                int z = WeatherTable.GetLength(2);
-
-                // Write dimensions
-                sw.WriteLine($"{x} {y} {z}");
-
-                // Write values
-                for (int i = 0; i < x; i++)
-                {
-                    for (int j = 0; j < y; j++)
-                    {
-                        for (int k = 0; k < z; k++)
-                        {
-                            sw.WriteLine(WeatherTable[i, j, k]);
-                        }
-                    }
-                }
-            }
             for (int i = 0; i < Height; i++)
             {
                 for (int j = 0; j < Width; j++)
                 {
-                    terrain[i, j].Save(subDirectory.CreateSubdirectory($"Tile_{i.ToString("D3")}_{j.ToString("D3")}"));
+                    DirectoryInfo sub = new(Path.Combine(Directory.FullName, $"Tile_{i.ToString("D3")}_{j.ToString("D3")}"));
+                    if (sub.Exists)
+                        sub.Delete(true);
+                    sub.Create();
+                    terrain[i, j].Save(sub);
                 }
             }
-            subDirectory = Directory.CreateSubdirectory("Graphs");
-            foreach (Graph g in Graphs.Array())
-            {
-                g.Save(subDirectory.CreateSubdirectory(g.Name));
-            }
+            //subDirectory = Directory.CreateSubdirectory("Graphs");
+            //foreach (Graph g in Graphs.Array())
+            //{
+            //    g.Save(subDirectory.CreateSubdirectory(g.Name));
+            //}
         }
 
         public void Load()
         {
-            using (StreamReader sr = new StreamReader(Path.Combine(Directory.FullName, "Terrain\\Terrain.txt")))
+            using (StreamReader sr = new StreamReader(Path.Combine(Directory.FullName, "Terrain.txt")))
             {
                 Height = Convert.ToInt16(sr.ReadLine());
                 Seed = Convert.ToInt16(sr.ReadLine());
@@ -634,43 +665,20 @@ namespace Plant_Evolution_Simulation.Code
                 TemperatureAvg = Convert.ToInt16(sr.ReadLine());
                 TemperatureRange = Convert.ToInt16(sr.ReadLine());
                 YearLength = Convert.ToInt16(sr.ReadLine());
-                IsNoon = Convert.ToBoolean(sr.ReadLine());
                 TotalDays = Convert.ToInt16(sr.ReadLine());
             }
-            Perlin = new SimplexPerlin(Seed, LibNoise.NoiseQuality.Standard);
-            using (StreamReader reader = new StreamReader(Path.Combine(Directory.FullName, "Terrain\\WeatherTable.txt")))
-            {
-                string[] dimensions = reader.ReadLine().Split(' ');
-
-                int x = int.Parse(dimensions[0]);
-                int y = int.Parse(dimensions[1]);
-                int z = int.Parse(dimensions[2]);
-
-                WeatherTable = new double[x, y, z];
-
-                // Read values
-                for (int i = 0; i < x; i++)
-                {
-                    for (int j = 0; j < y; j++)
-                    {
-                        for (int k = 0; k < z; k++)
-                        {
-                            WeatherTable[i, j, k] = double.Parse(reader.ReadLine());
-                        }
-                    }
-                }
-            }
+            Generate();
             for (int i = 0; i < Height; i++)
             {
                 for (int j = 0; j < Width; j++)
                 {
-                    terrain[i, j] = Code.Tile.Load(new DirectoryInfo($"Tile_{i.ToString("D3")}_{j.ToString("D3")}"));
+                    terrain[i, j].Load(new DirectoryInfo(Path.Combine(Directory.FullName, $"Tile_{i.ToString("D3")}_{j.ToString("D3")}")));
                 }
             }
-            foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
-            {
-                Graphs.Add(Graph.Load(this, directory));
-            }
+            //foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
+            //{
+            //    Graphs.Add(Graph.Load(this, directory));
+            //}
         }
     }
 }

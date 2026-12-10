@@ -4,22 +4,22 @@ namespace Plant_Evolution_Simulation.Code
 {
     public class Genome
     {
-        public double SunlightAbsorptionEfficiency { private set; get; }
-        public double TemperatureOptimal { private set; get; }
-        public double TemperatureRange { private set; get; }
-        public double WaterOptimal { private set; get; }
-        public double WaterRange { private set; get; }
+        public double SunlightAbsorptionEfficiency;
+        public double TemperatureOptimal;
+        public double TemperatureRange;
+        public double WaterOptimal;
+        public double WaterRange;
 
-        public double MaxHealth { private set; get; }
-        public int ReproductionStages { private set; get; } // Better chance of offspring living // Less offspring and energy
-        public int OffspringMaxAge { private set; get; } // Better chance of offspring living // Less offspring and energy
-        public int ReproductionAge { private set; get; } // More offspring throughout life // Less energy for other things
+        public double MaxHealth;
+        public int ReproductionStages; // Better chance of offspring living // Less offspring and energy
+        public int ReproductionAgePerStage; // Better chance of offspring living // Less offspring and energy
+        public int ReproductionAge; // More offspring throughout life // Less energy for other things
 
-        public double PriorityHealth { private set; get; } // More energy for healing // less energy for other things
-        public double PrioritySeeds { private set; get; } // More energy for reproduction = more offspring // Less energy for other things
-        public double PriorityStore { private set; get; } // More active energy for later use // less Energy for current growth
-        public double PriorityGrowthShoots { private set; get; } // More energy for stronger Shoots // Less energy for other
-        public double PriorityGrowthRoots { private set; get; } // More energy for stronger Roots // Less energy for trunk
+        public double PriorityHealth; // More energy for healing // less energy for other things
+        public double PrioritySeeds; // More energy for reproduction = more offspring // Less energy for other things
+        public double PriorityStore; // More active energy for later use // less Energy for current growth
+        public double PriorityGrowthShoots; // More energy for stronger Shoots // Less energy for other
+        public double PriorityGrowthRoots;  // More energy for stronger Roots // Less energy for trunk
 
         public Genome()
         {
@@ -38,7 +38,7 @@ namespace Plant_Evolution_Simulation.Code
                 WaterRange = Math.Round(WaterRange * random.Next(90, 110) / 100.0, 2),
                 MaxHealth = Math.Round(MaxHealth * random.Next(90, 110) / 100.0, 2),
                 ReproductionStages = (int)Math.Round(ReproductionStages * random.Next(90, 110) / 100.0),
-                OffspringMaxAge = (int)Math.Round(OffspringMaxAge * random.Next(90, 110) / 100.0),
+                ReproductionAgePerStage = (int)Math.Round(ReproductionAgePerStage * random.Next(90, 110) / 100.0),
                 ReproductionAge = (int)Math.Round(ReproductionAge * random.Next(90, 110) / 100.0),
                 PriorityHealth = Math.Round(Math.Max(PriorityHealth * random.Next(90, 110) / 100.0, 0.95), 2),
                 PrioritySeeds = Math.Round(Math.Max(PrioritySeeds * random.Next(90, 110) / 100.0, 0.95), 2),
@@ -48,26 +48,6 @@ namespace Plant_Evolution_Simulation.Code
             };
 
             return genes;
-        }
-
-        public void Save(DirectoryInfo directory)
-        {
-            using (StreamWriter sw = new StreamWriter(directory.FullName, false))
-            {
-                sw.WriteLine(SunlightAbsorptionEfficiency);
-                sw.WriteLine(TemperatureOptimal);
-                sw.WriteLine(TemperatureRange);
-                sw.WriteLine(WaterOptimal);
-                sw.WriteLine(WaterRange);
-                sw.WriteLine(MaxHealth);
-                sw.WriteLine(ReproductionStages);
-                sw.WriteLine(OffspringMaxAge);
-                sw.WriteLine(ReproductionAge);
-                sw.WriteLine(PriorityHealth);
-                sw.WriteLine(PrioritySeeds);
-                sw.WriteLine(PriorityStore);
-                sw.WriteLine(PriorityGrowthShoots);
-            }
         }
 
         public static Genome Load(DirectoryInfo directory)
@@ -82,7 +62,7 @@ namespace Plant_Evolution_Simulation.Code
                 genes.WaterRange = Convert.ToDouble(sr.ReadLine());
                 genes.MaxHealth = Convert.ToDouble(sr.ReadLine());
                 genes.ReproductionStages = Convert.ToInt16(sr.ReadLine());
-                genes.OffspringMaxAge = Convert.ToInt16(sr.ReadLine());
+                genes.ReproductionAgePerStage = Convert.ToInt16(sr.ReadLine());
                 genes.ReproductionAge = Convert.ToInt16(sr.ReadLine());
                 genes.PriorityHealth = Convert.ToDouble(sr.ReadLine());
                 genes.PrioritySeeds = Convert.ToDouble(sr.ReadLine());

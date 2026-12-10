@@ -1,10 +1,19 @@
-﻿using System.IO;
+﻿using System.Globalization;
+using System.IO;
 
 namespace Plant_Evolution_Simulation.Code
 {
     public class Plant
     {
+        public const double MaxHeight = 80;
+        public const double MaxDepth = 80;
+        public const double MaxWidth = 50;
+        public const double SoftBarrierStart = 0.8;
+
+        private const int SuitabilityMaxRange = 40;
+
         public Action<Plant> Germinate;
+        public Action<Plant> Death;
         public List<Offspring> Seeds { private set; get; }
 
         public Genome Genes { private set; get; }
@@ -18,9 +27,6 @@ namespace Plant_Evolution_Simulation.Code
         public double Health;
         public double Height;
         public double LowestLeaves;
-        public double StrengthRoots;
-        public double StrengthShoots;
-        public double StrengthTrunk;
         public double Width;
 
         public Plant(Genome genes)
@@ -37,133 +43,187 @@ namespace Plant_Evolution_Simulation.Code
 
         public static double Suitability(double value, double optimal, double range)
         {
-            return Math.Exp(-3 * Math.Pow(value - optimal, 2) / Math.Pow(range, 2)) / (0.68 * Math.Pow(range, 0.25));
+            double half = range / 2;
+            double curve = (value - optimal - half) * (optimal - half - value) * 4 * (SuitabilityMaxRange - range) / (range * range * (SuitabilityMaxRange - 5));
+            return Math.Max(curve, (range - SuitabilityMaxRange) / (double)SuitabilityMaxRange);
         }
 
-        public void Update(double sunlight, double temperature, double water, double humidity, double airDensity)
+        public static double Limit(double size, double max)
         {
+            double start = max * SoftBarrierStart;
+            if (size <= start) return 1;
+            if (size >= max) return 0;
+            double t = (size - start) / (max - start);
+            return 1 - t * t * (3 - 2 * t);
+        }
+
+        public void Update(double sunlight, double temperature, double water)
+        {
+            Genome g = Genes;
             Age++;
-            EnergyActive = sunlight * Genes.SunlightAbsorptionEfficiency * Suitability(temperature, Genes.TemperatureOptimal, Genes.TemperatureRange) * Suitability(water, Genes.WaterOptimal, Genes.WaterRange) * airDensity + EnergyStored;
-            
-            double volume = Math.PI * Width * Width * (Height + Depth - LowestLeaves) / 4; // volume of a cylinder
-            double energy = EnergyActive * Genes.PriorityHealth;
-            double healingRequirement = volume * (Genes.MaxHealth - Health) / Genes.MaxHealth;
+            double suitability = (Suitability(temperature, g.TemperatureOptimal, g.TemperatureRange) + Suitability(water, g.WaterOptimal, g.WaterRange)) / 2;
+            EnergyActive = sunlight * g.SunlightAbsorptionEfficiency * suitability + EnergyStored;
+
+            double sunlightLimit = (Width * Width + 440) / 2941;
+            if (g.SunlightAbsorptionEfficiency > sunlightLimit)
+                Health -= g.MaxHealth * (g.SunlightAbsorptionEfficiency - sunlightLimit) / (1 - sunlightLimit);
+
+            if (EnergyActive <= 0) // plant not suited to environment
+                Health += EnergyActive;
+
+            double volume = Width * Width * (Height + Depth - LowestLeaves);
+            double energy = EnergyActive * g.PriorityHealth;
+            double healingRequirement = volume * (g.MaxHealth - Health) / g.MaxHealth;
 
             if (energy >= healingRequirement)
             {
-                Health = Genes.MaxHealth;
+                Health = g.MaxHealth;
                 EnergyActive -= healingRequirement;
             }
             else
             {
-                double healthGain = energy * Genes.MaxHealth / volume;
-                EnergyActive -= volume * healthGain / Genes.MaxHealth;
-                Health += healthGain;
+                EnergyActive -= energy;
+                Health += energy * g.MaxHealth / volume;
             }
 
-            energy = EnergyActive * Genes.PriorityStore;
+            if (Health <= 0)
+            {
+                Death?.Invoke(this);
+                return;
+            }
+
+            energy = EnergyActive * g.PriorityStore;
             EnergyStored = energy;
             EnergyActive -= energy;
 
             if (ReproductionEligible)
-            {
-                energy = EnergyActive * Genes.PrioritySeeds;
-                double cost = Genes.PrioritySeeds * Genes.MaxHealth;
-                Random rand = new();
-                foreach(Offspring seed in Seeds.Array())
-                {
-                    if (energy > cost)
-                    {
-                        energy -= cost;
-                        seed.Age++;
-                        if (seed.Age > seed.Stage * seed.Genes.OffspringMaxAge)
-                        {
-                            seed.Stage++;
-                            if (seed.Stage > seed.Genes.ReproductionStages && rand.Next(seed.Points) != 1)
-                            {
-                                Germinate.Invoke(seed.Germinate()); // Make seed an independent plant
-                                Seeds.Remove(seed);
-                            }
-                        }
-                    }
-                    else // kill seed if no more energy
-                    {
-                        continue;
-                    }
-                }
-                cost *= 2;
-                while (energy / cost > 0)
-                {
-                    Seeds.Add(new(Genes.Mutate()));
-                    energy -= cost;
-                }
-                EnergyActive += energy - EnergyActive * Genes.PrioritySeeds;
-            }
+                Reproduce(g);
 
 
-            energy = EnergyActive * Genes.PriorityGrowthShoots;
-            StrengthShoots += energy;
-            EnergyActive -= energy;
-
-            energy = EnergyActive * Genes.PriorityGrowthRoots;
-            StrengthRoots += energy;
-            EnergyActive -= energy;
-
-            StrengthTrunk = EnergyActive;
+            GrowDimension(ref Height, ref EnergyActive, Genes.PriorityGrowthShoots, MaxHeight);
+            GrowDimension(ref Depth, ref EnergyActive, Genes.PriorityGrowthRoots, MaxDepth);
+            GrowDimension(ref Width, ref EnergyActive, 1.0, MaxWidth);
             EnergyActive = 0;
         }
-        
-        public void Save(DirectoryInfo directory)
+
+        private void Reproduce(Genome g)
         {
-            using (StreamWriter sw = new StreamWriter(Path.Combine(directory.FullName, "Plant.txt"), false))
+            double budget = EnergyActive * g.PrioritySeeds;
+            double energy = budget;
+            double cost = g.PrioritySeeds * g.MaxHealth;
+            Random rand = Random.Shared;
+
+            int keep = 0;
+            int count = Seeds.Count;
+            for (int i = 0; i < count && energy > cost; i++)
+            {
+                Offspring seed = Seeds.Item(i);
+                energy -= cost;
+                seed.Age++;
+                if (seed.Age > seed.Stage * seed.Genes.ReproductionAgePerStage)
+                {
+                    seed.Stage++;
+                    if (seed.Stage > seed.Genes.ReproductionStages && rand.NextDouble() < seed.Points / (seed.Points + 20.0))
+                    {
+                        Seeds.Remove(i);
+                        Germinate?.Invoke(seed.Germinate()); // seed becomes an independent plant
+                        i--;
+                        count--;
+                        continue; // not kept in the list
+                    }
+                }
+            }
+
+            cost *= 2;
+            int newSeeds = (int)(energy / cost);
+            for (int n = 0; n < newSeeds; n++)
+                Seeds.Add(new(g.Mutate()));
+            energy -= newSeeds * cost;
+
+            EnergyActive += energy - budget;
+        }
+
+        private void GrowDimension(ref double size, ref double available, double share, double max)
+        {
+            double energy = available * share;
+            double growth = Math.Round(energy / (size * Genes.MaxHealth), 3) * Limit(size, max);
+            double newSize = Math.Min(size + growth, max);
+            available -= Math.Min((newSize - size) * size * Genes.MaxHealth, energy);
+            size = newSize;
+        }
+
+        public void Save(FileInfo file)
+        {
+            using (StreamWriter sw = new StreamWriter(file.FullName, false))
             {
                 sw.WriteLine(Age);
                 sw.WriteLine(Depth);
-                sw.WriteLine(EnergyActive);
                 sw.WriteLine(EnergyStored);
                 sw.WriteLine(Generation);
                 sw.WriteLine(Health);
                 sw.WriteLine(Height);
                 sw.WriteLine(LowestLeaves);
-                sw.WriteLine(StrengthShoots);
-                sw.WriteLine(StrengthRoots);
-                sw.WriteLine(StrengthTrunk);
                 sw.WriteLine(Width);
-            }
-            Genes.Save(new DirectoryInfo(Path.Combine(directory.FullName, "Genes.txt")));
-
-            int i = 0;
-            foreach (Offspring seed in Seeds.Array())
-            {
-                seed.Save(directory.CreateSubdirectory($"Seed_{i.ToString("D3")}"));
-                i++;
+                sw.WriteLine(Genes.SunlightAbsorptionEfficiency);
+                sw.WriteLine(Genes.TemperatureOptimal);
+                sw.WriteLine(Genes.TemperatureRange);
+                sw.WriteLine(Genes.WaterOptimal);
+                sw.WriteLine(Genes.WaterRange);
+                sw.WriteLine(Genes.MaxHealth);
+                sw.WriteLine(Genes.ReproductionStages);
+                sw.WriteLine(Genes.ReproductionAgePerStage);
+                sw.WriteLine(Genes.ReproductionAge);
+                sw.WriteLine(Genes.PriorityHealth);
+                sw.WriteLine(Genes.PrioritySeeds);
+                sw.WriteLine(Genes.PriorityStore);
+                sw.WriteLine(Genes.PriorityGrowthShoots);
+                sw.WriteLine(Genes.PriorityGrowthRoots);
             }
         }
 
-        public static Plant Load(DirectoryInfo directory)
+        public static Plant Load(FileInfo file)
         {
             Plant plant;
-            using (StreamReader sr = new StreamReader(Path.Combine(directory.FullName, "Plant.txt")))
+            using (StreamReader sr = new StreamReader(file.FullName))
             {
-                plant = new(Genome.Load(new DirectoryInfo(Path.Combine(directory.FullName, "Genes.txt"))))
-                {
-                    Age = Convert.ToInt16(sr.ReadLine()),
-                    Depth = Convert.ToInt16(sr.ReadLine()),
-                    EnergyActive = Convert.ToInt16(sr.ReadLine()),
-                    EnergyStored = Convert.ToInt16(sr.ReadLine()),
-                    Generation = Convert.ToInt16(sr.ReadLine()),
-                    Health = Convert.ToInt16(sr.ReadLine()),
-                    Height = Convert.ToInt16(sr.ReadLine()),
-                    LowestLeaves = Convert.ToInt16(sr.ReadLine()),
-                    StrengthRoots = Convert.ToInt16(sr.ReadLine()),
-                    StrengthShoots = Convert.ToInt16(sr.ReadLine()),
-                    StrengthTrunk = Convert.ToInt16(sr.ReadLine()),
-                    Width = Convert.ToInt16(sr.ReadLine())
+                int age = Convert.ToInt16(sr.ReadLine());
+                double depth = Convert.ToDouble(sr.ReadLine()); 
+                double energyStored = Convert.ToDouble(sr.ReadLine());
+                int generation = Convert.ToInt16(sr.ReadLine());
+                double health = Convert.ToDouble(sr.ReadLine());
+                double height = Convert.ToDouble(sr.ReadLine());
+                double lowestLeaves = Convert.ToDouble(sr.ReadLine());
+                double width = Convert.ToDouble(sr.ReadLine());
+
+                // Construct Genome using a constructor or a factory method (assumed here)
+                Genome genes = new () {
+                    SunlightAbsorptionEfficiency = Convert.ToDouble(sr.ReadLine()),
+                    TemperatureOptimal = Convert.ToDouble(sr.ReadLine()),
+                    TemperatureRange = Convert.ToDouble(sr.ReadLine()),
+                    WaterOptimal = Convert.ToDouble(sr.ReadLine()),
+                    WaterRange = Convert.ToDouble(sr.ReadLine()),
+                    MaxHealth = Convert.ToDouble(sr.ReadLine()),
+                    ReproductionStages = Convert.ToInt16(sr.ReadLine()),
+                    ReproductionAgePerStage = Convert.ToInt16(sr.ReadLine()),
+                    ReproductionAge = Convert.ToInt16(sr.ReadLine()),
+                    PriorityHealth = Convert.ToDouble(sr.ReadLine()),
+                    PrioritySeeds = Convert.ToDouble(sr.ReadLine()),
+                    PriorityStore = Convert.ToDouble(sr.ReadLine()),
+                    PriorityGrowthShoots = Convert.ToDouble(sr.ReadLine()),
+                    PriorityGrowthRoots = Convert.ToDouble(sr.ReadLine())
                 };
-            }
-            foreach (DirectoryInfo plantDirectory in directory.GetDirectories())
-            {
-                plant.Seeds.Add(Offspring.Load(directory));
+
+                plant = new Plant(genes)
+                {
+                    Age = age,
+                    Depth = depth,
+                    EnergyStored = energyStored,
+                    Generation = generation,
+                    Health = health,
+                    Height = height,
+                    LowestLeaves = lowestLeaves,
+                    Width = width
+                };
             }
             return plant;
         }
