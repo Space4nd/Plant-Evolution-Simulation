@@ -17,7 +17,6 @@ namespace Plant_Evolution_Simulation.Code
         PlantWidth,
         PlantDepth,
         PlantStoredEnergy,
-        PlantSeeds,
         Gene_SunlightAbsorption,
         Gene_TemperatureOptimal,
         Gene_TemperatureRange,
@@ -182,9 +181,6 @@ namespace Plant_Evolution_Simulation.Code
                         break;
                     case GraphMetrics.PlantStoredEnergy:
                         sums[0] += plant.EnergyStored;
-                        break;
-                    case GraphMetrics.PlantSeeds:
-                        sums[0] += plant.Seeds.Count;
                         break;
                     case GraphMetrics.Gene_SunlightAbsorption:
                         sums[0] += plant.Genes.SunlightAbsorptionEfficiency;

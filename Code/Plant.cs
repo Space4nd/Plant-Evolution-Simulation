@@ -14,7 +14,6 @@ namespace Plant_Evolution_Simulation.Code
 
         public Action<Plant> Germinate;
         public Action<Plant> Death;
-        public List<Offspring> Seeds { private set; get; }
 
         public Genome Genes { private set; get; }
         public bool ReproductionEligible => Age >= Genes.ReproductionAge;
@@ -23,7 +22,6 @@ namespace Plant_Evolution_Simulation.Code
         public double Depth;
         public double EnergyActive;
         public double EnergyStored;
-        public int Generation;
         public double Health;
         public double Height;
         public double LowestLeaves;
@@ -34,7 +32,6 @@ namespace Plant_Evolution_Simulation.Code
             Age = 0;
             Genes = genes;
             Health = genes.MaxHealth;
-            Seeds = new ();
             Width = 1;
             Height = 1;
             Depth = 1;
@@ -97,50 +94,25 @@ namespace Plant_Evolution_Simulation.Code
             EnergyActive -= energy;
 
             if (ReproductionEligible)
-                Reproduce(g);
+            {
+                double budget = EnergyActive * g.PrioritySeeds;
+                energy = budget;
+                double cost = g.PrioritySeeds * g.MaxHealth;
+                Random rand = Random.Shared;
 
+                while (energy > cost)
+                {
+                    energy -= cost;
+                    if (rand.NextDouble() < energy / (energy + 40.0))
+                        Germinate?.Invoke(new(g.Mutate()));
+                }
+                EnergyActive += energy - budget;
+            }
 
             GrowDimension(ref Height, ref EnergyActive, Genes.PriorityGrowthShoots, MaxHeight);
             GrowDimension(ref Depth, ref EnergyActive, Genes.PriorityGrowthRoots, MaxDepth);
             GrowDimension(ref Width, ref EnergyActive, 1.0, MaxWidth);
             EnergyActive = 0;
-        }
-
-        private void Reproduce(Genome g)
-        {
-            double budget = EnergyActive * g.PrioritySeeds;
-            double energy = budget;
-            double cost = g.PrioritySeeds * g.MaxHealth;
-            Random rand = Random.Shared;
-
-            int keep = 0;
-            int count = Seeds.Count;
-            for (int i = 0; i < count && energy > cost; i++)
-            {
-                Offspring seed = Seeds.Item(i);
-                energy -= cost;
-                seed.Age++;
-                if (seed.Age > seed.Stage * seed.Genes.ReproductionAgePerStage)
-                {
-                    seed.Stage++;
-                    if (seed.Stage > seed.Genes.ReproductionStages && rand.NextDouble() < seed.Points / (seed.Points + 20.0))
-                    {
-                        Seeds.Remove(i);
-                        Germinate?.Invoke(seed.Germinate()); // seed becomes an independent plant
-                        i--;
-                        count--;
-                        continue; // not kept in the list
-                    }
-                }
-            }
-
-            cost *= 2;
-            int newSeeds = (int)(energy / cost);
-            for (int n = 0; n < newSeeds; n++)
-                Seeds.Add(new(g.Mutate()));
-            energy -= newSeeds * cost;
-
-            EnergyActive += energy - budget;
         }
 
         private void GrowDimension(ref double size, ref double available, double share, double max)
@@ -159,7 +131,6 @@ namespace Plant_Evolution_Simulation.Code
                 sw.WriteLine(Age);
                 sw.WriteLine(Depth);
                 sw.WriteLine(EnergyStored);
-                sw.WriteLine(Generation);
                 sw.WriteLine(Health);
                 sw.WriteLine(Height);
                 sw.WriteLine(LowestLeaves);
@@ -189,7 +160,6 @@ namespace Plant_Evolution_Simulation.Code
                 int age = Convert.ToInt16(sr.ReadLine());
                 double depth = Convert.ToDouble(sr.ReadLine()); 
                 double energyStored = Convert.ToDouble(sr.ReadLine());
-                int generation = Convert.ToInt16(sr.ReadLine());
                 double health = Convert.ToDouble(sr.ReadLine());
                 double height = Convert.ToDouble(sr.ReadLine());
                 double lowestLeaves = Convert.ToDouble(sr.ReadLine());
@@ -218,7 +188,6 @@ namespace Plant_Evolution_Simulation.Code
                     Age = age,
                     Depth = depth,
                     EnergyStored = energyStored,
-                    Generation = generation,
                     Health = health,
                     Height = height,
                     LowestLeaves = lowestLeaves,

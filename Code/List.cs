@@ -84,5 +84,11 @@ namespace Plant_Evolution_Simulation.Code
             Remove(Find(element));
             return;
         }
+
+        public void Clear()
+        {
+            Count = 0;
+            list = new T[100];
+        }
     }
 }

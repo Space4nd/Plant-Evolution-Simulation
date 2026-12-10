@@ -14,8 +14,8 @@ namespace Plant_Evolution_Simulation.Code
             
         public List<Plant> Plants = new();
         private bool _updating;
-        private readonly List<Plant> _born = new();
-        private readonly List<Plant> _dead = new();
+        private readonly List<Plant> Born = new();
+        private readonly List<Plant> Dead = new();
         public double[] FoliageDensity = new double[Layers]; // percent sunlight that reaches each layer
         public double[] GroundWater = new double[Layers];
 
@@ -85,18 +85,28 @@ namespace Plant_Evolution_Simulation.Code
                 double rain = Math.Round(Precipitation * p.Width * p.Width / Area, 3);
                 p.Update(sun, Temperature, rain);
             }
+            foreach (Plant p in Dead.Array())
+            {
+                Plants.Remove(p);
+            }
+            foreach (Plant p in Born.Array())
+            {
+                Plants.Add(p);
+            }
+            Born.Clear();
+            Dead.Clear();
         }
 
         public void Germinate(Plant plant)
         {
-            Plants.Add(plant);
+            Born.Add(plant);
             plant.Germinate += Germinate;
             plant.Death += KillPlant;
         }
 
         public void KillPlant(Plant plant)
         {
-            Plants.Remove(plant);
+            Dead.Add(plant);
         }
 
         public void Save(DirectoryInfo directory)

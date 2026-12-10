@@ -64,7 +64,7 @@ namespace Plant_Evolution_Simulation.Code
             GenerationStatus_Event?.Invoke(1);
             TotalDays = 0;
 
-            for (int i = 0; i < YearLength * 2; i++)
+            for (int i = 0; i < YearLength - 1; i++)
             {
                 switch (Math.Round(i / (double)YearLength, 1))
                 {
@@ -82,6 +82,15 @@ namespace Plant_Evolution_Simulation.Code
                 }
                 Step();
             }// simulate one full year to decide biomes
+            for (int row = 0; row < Height; row++)
+            {
+                for (int col = 0; col < Width; col++)
+                {
+                    if (terrain[row, col].Altitude > 0)
+                        terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
+                }
+            }
+            Step();
 
             Directory.Create();
             using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Terrain.txt"), false))
@@ -108,16 +117,6 @@ namespace Plant_Evolution_Simulation.Code
                 sw.WriteLine(TotalDays);
             }
             Save();
-
-            for (int row = 0; row < Height; row++)
-            {
-                for (int col = 0; col < Width; col++)
-                {
-                    if (terrain[row, col].Altitude > 0)
-                        terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
-                }
-            }
-
             GenerationStatus_Event?.Invoke(5);
         }
 

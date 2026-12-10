@@ -72,7 +72,7 @@
             // comboBox1
             // 
             comboBox1.FormattingEnabled = true;
-            comboBox1.Items.AddRange(new object[] { "(Select Image)", "Altitude", "Biome", "Cloud and Rain", "Sunlight", "Plant Count", "Temperature" });
+            comboBox1.Items.AddRange(new object[] { "(Select Image)", "Altitude", "Biome", "Cloud and Rain", "Plant Count", "Sunlight", "Temperature" });
             comboBox1.Location = new Point(3, 49);
             comboBox1.Name = "comboBox1";
             comboBox1.Size = new Size(151, 28);

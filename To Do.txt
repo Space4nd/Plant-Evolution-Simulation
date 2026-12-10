@@ -6,11 +6,5 @@
 Start Screen:
  - Add image of plant
 
-Terain:
- - temove night time
-
-Plant:
- - Limit width and height/depth to 50 and 80
-
 Optional:
  - Disasters
