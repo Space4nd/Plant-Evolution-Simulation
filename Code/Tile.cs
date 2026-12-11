@@ -7,6 +7,7 @@ namespace Plant_Evolution_Simulation.Code
     {
         public Biome Biome; // not saved to file
         private const int Layers = 80;
+        public double DistanceToEpicentre;
 
         public double[] CoordDeg = new double[2];
         public double[] Position = new double[3];
@@ -80,10 +81,10 @@ namespace Plant_Evolution_Simulation.Code
             {
                 Plant p = Plants.Item(i);
                 double gap = p.Height - p.LowestLeaves;
-                double sun = Sunlight * FoliageDensity[(int)Math.Round((p.Height + p.LowestLeaves) / 2)] * DaylightHours    ;
-                sun *= 2 * p.Width * Math.Sqrt(2 * gap * gap + p.Width * p.Width); // power * filtered * leaf area = energy absorbed
+                double sun = Sunlight * FoliageDensity[(int)Math.Round((p.Height + p.LowestLeaves) / 2)] * DaylightHours;
+                sun *= 2 * p.Width * Math.Sqrt(2 * gap * gap + p.Width * p.Width) / 5431; // power * filtered * leaf area = energy absorbed
                 double rain = Math.Round(Precipitation * p.Width * p.Width / Area, 3);
-                p.Update(sun, Temperature, rain);
+                p.Update(Math.Round(sun, 2), Temperature, rain);
             }
             foreach (Plant p in Dead.Array())
             {

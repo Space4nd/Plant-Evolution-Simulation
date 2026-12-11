@@ -45,21 +45,22 @@ namespace Plant_Evolution_Simulation.Code
             return Math.Max(curve, (range - SuitabilityMaxRange) / (double)SuitabilityMaxRange);
         }
 
-        public static double Limit(double size, double max)
-        {
-            double start = max * SoftBarrierStart;
-            if (size <= start) return 1;
-            if (size >= max) return 0;
-            double t = (size - start) / (max - start);
-            return 1 - t * t * (3 - 2 * t);
-        }
+        //public static double Limit(double size, double max)
+        //{
+        //    double start = max * SoftBarrierStart;
+        //    if (size <= start) return 1;
+        //    if (size >= max) return 0;
+        //    double t = (size - start) / (max - start);
+        //    return 1 - t * t * (3 - 2 * t);
+        //}
 
         public void Update(double sunlight, double temperature, double water)
         {
             Genome g = Genes;
             Age++;
-            double suitability = (Suitability(temperature, g.TemperatureOptimal, g.TemperatureRange) + Suitability(water, g.WaterOptimal, g.WaterRange)) / 2;
-            EnergyActive = sunlight * g.SunlightAbsorptionEfficiency * suitability + EnergyStored;
+            EnergyActive = sunlight * g.SunlightAbsorptionEfficiency 
+                * (Suitability(temperature, g.TemperatureOptimal, g.TemperatureRange) + Suitability(water, g.WaterOptimal, g.WaterRange)) / 2 
+                + EnergyStored;
 
             double sunlightLimit = (Width * Width + 440) / 2941;
             if (g.SunlightAbsorptionEfficiency > sunlightLimit)
@@ -97,7 +98,7 @@ namespace Plant_Evolution_Simulation.Code
             {
                 double budget = EnergyActive * g.PrioritySeeds;
                 energy = budget;
-                double cost = g.PrioritySeeds * g.MaxHealth;
+                double cost = g.PrioritySeeds * g.MaxHealth * 2;
                 Random rand = Random.Shared;
 
                 while (energy > cost)
@@ -109,8 +110,9 @@ namespace Plant_Evolution_Simulation.Code
                 EnergyActive += energy - budget;
             }
 
-            GrowDimension(ref Height, ref EnergyActive, Genes.PriorityGrowthShoots, MaxHeight);
-            GrowDimension(ref Depth, ref EnergyActive, Genes.PriorityGrowthRoots, MaxDepth);
+            GrowDimension(ref Height, ref EnergyActive, g.PriorityGrowthShoots, MaxHeight);
+            LowestLeaves = Height * g.LowestLeavesRatio;
+            GrowDimension(ref Depth, ref EnergyActive, g.PriorityGrowthRoots, MaxDepth);
             GrowDimension(ref Width, ref EnergyActive, 1.0, MaxWidth);
             EnergyActive = 0;
         }
@@ -118,7 +120,7 @@ namespace Plant_Evolution_Simulation.Code
         private void GrowDimension(ref double size, ref double available, double share, double max)
         {
             double energy = available * share;
-            double growth = Math.Round(energy / (size * Genes.MaxHealth), 3) * Limit(size, max);
+            double growth = Math.Round(energy / (size * Genes.MaxHealth), 3);// * Limit(size, max);
             double newSize = Math.Min(size + growth, max);
             available -= Math.Min((newSize - size) * size * Genes.MaxHealth, energy);
             size = newSize;
@@ -126,6 +128,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Save(FileInfo file)
         {
+            Genome g = Genes;
             using (StreamWriter sw = new StreamWriter(file.FullName, false))
             {
                 sw.WriteLine(Age);
@@ -135,20 +138,19 @@ namespace Plant_Evolution_Simulation.Code
                 sw.WriteLine(Height);
                 sw.WriteLine(LowestLeaves);
                 sw.WriteLine(Width);
-                sw.WriteLine(Genes.SunlightAbsorptionEfficiency);
-                sw.WriteLine(Genes.TemperatureOptimal);
-                sw.WriteLine(Genes.TemperatureRange);
-                sw.WriteLine(Genes.WaterOptimal);
-                sw.WriteLine(Genes.WaterRange);
-                sw.WriteLine(Genes.MaxHealth);
-                sw.WriteLine(Genes.ReproductionStages);
-                sw.WriteLine(Genes.ReproductionAgePerStage);
-                sw.WriteLine(Genes.ReproductionAge);
-                sw.WriteLine(Genes.PriorityHealth);
-                sw.WriteLine(Genes.PrioritySeeds);
-                sw.WriteLine(Genes.PriorityStore);
-                sw.WriteLine(Genes.PriorityGrowthShoots);
-                sw.WriteLine(Genes.PriorityGrowthRoots);
+                sw.WriteLine(g.SunlightAbsorptionEfficiency);
+                sw.WriteLine(g.TemperatureOptimal);
+                sw.WriteLine(g.TemperatureRange);
+                sw.WriteLine(g.WaterOptimal);
+                sw.WriteLine(g.WaterRange);
+                sw.WriteLine(g.MaxHealth);
+                sw.WriteLine(g.LowestLeavesRatio);
+                sw.WriteLine(g.ReproductionAge);
+                sw.WriteLine(g.PriorityHealth);
+                sw.WriteLine(g.PrioritySeeds);
+                sw.WriteLine(g.PriorityStore);
+                sw.WriteLine(g.PriorityGrowthShoots);
+                sw.WriteLine(g.PriorityGrowthRoots);
             }
         }
 
@@ -173,8 +175,7 @@ namespace Plant_Evolution_Simulation.Code
                     WaterOptimal = Convert.ToDouble(sr.ReadLine()),
                     WaterRange = Convert.ToDouble(sr.ReadLine()),
                     MaxHealth = Convert.ToDouble(sr.ReadLine()),
-                    ReproductionStages = Convert.ToInt16(sr.ReadLine()),
-                    ReproductionAgePerStage = Convert.ToInt16(sr.ReadLine()),
+                    LowestLeavesRatio = Convert.ToDouble(sr.ReadLine()),
                     ReproductionAge = Convert.ToInt16(sr.ReadLine()),
                     PriorityHealth = Convert.ToDouble(sr.ReadLine()),
                     PrioritySeeds = Convert.ToDouble(sr.ReadLine()),

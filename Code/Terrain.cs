@@ -1,8 +1,6 @@
 ﻿using LibNoise.Primitive;
-using Microsoft.VisualBasic.Logging;
 using System.Diagnostics;
-using System.IO;
-using System.Windows.Forms.DataVisualization.Charting;
+using Plant_Evolution_Simulation.Code.Disasters;
 
 namespace Plant_Evolution_Simulation.Code
 {
@@ -15,10 +13,11 @@ namespace Plant_Evolution_Simulation.Code
         private SimplexPerlin Perlin;
         public DirectoryInfo Directory;
 
-        public List<Graph> Graphs = new();
         public Tile[,] terrain;
-
         private double[,,] WeatherTable;
+        public List<Graph> Graphs = new();
+        public List<Disaster> DisasterQueue = new();
+        public Disaster ActiveDisaster;
 
         public int Width => Height * 2;
         public int Height;
@@ -52,19 +51,19 @@ namespace Plant_Evolution_Simulation.Code
             Directory = directory;
         }
 
-        public void Generate()
+        public void Generate(bool seed = true)
         {
             GenerationStatus_Event?.Invoke(0);
             Perlin = new SimplexPerlin(Seed, LibNoise.NoiseQuality.Standard);
             terrain = new Tile[Height, Width];
             WeatherTable = new double[YearLength, Height, 3]; // Insolation, Day Length, Base Temperature
-            Weather_WeatherTable();
+            WeatherTableCreation();
 
             InitArray();
             GenerationStatus_Event?.Invoke(1);
             TotalDays = 0;
 
-            for (int i = 0; i < YearLength - 1; i++)
+            for (int i = 0; i < YearLength; i++)
             {
                 switch (Math.Round(i / (double)YearLength, 1))
                 {
@@ -86,11 +85,13 @@ namespace Plant_Evolution_Simulation.Code
             {
                 for (int col = 0; col < Width; col++)
                 {
-                    if (terrain[row, col].Altitude > 0)
-                        terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
+                    Tile tile = terrain[row, col];
+                    tile.Biome = CompareBiome(tile.Altitude, tile.Biotemperature, tile.PrecipitationAnnual);
                 }
             }
-            Step();
+
+            if (seed)
+                FillWithPlants();
 
             Directory.Create();
             using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Terrain.txt"), false))
@@ -123,6 +124,18 @@ namespace Plant_Evolution_Simulation.Code
         public Tile Tile(int lat, int lon)
         {
             return terrain[lat, lon];
+        }
+
+        public void FillWithPlants()
+        {
+            for (int row = 0; row < Height; row++)
+            {
+                for (int col = 0; col < Width; col++)
+                {
+                    if (terrain[row, col].Altitude > 0)
+                        terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
+                }
+            }
         }
 
         private double GetNoise(Tile tile, int octaves, double xOffset, double yOffset, double zOffset)
@@ -249,7 +262,7 @@ namespace Plant_Evolution_Simulation.Code
             return distance;
         }
 
-        private void Weather_WeatherTable()
+        private void WeatherTableCreation()
         {
             for (int day = 0; day < YearLength; day++)
             {
@@ -464,6 +477,11 @@ namespace Plant_Evolution_Simulation.Code
                     max = Math.Max(max, terrain[latitude, longitude].Plants.Count);
                 }
             }
+            if (max == 0)
+            {
+                MessageBox.Show("No plants on planet");
+                return;
+            }
 
             for (int longitude = 0; longitude < Width; longitude++)
             {
@@ -605,14 +623,28 @@ namespace Plant_Evolution_Simulation.Code
             TotalDays++;
 
             Weather_Update();
+            Random rand = new Random();
+            if (rand.Next(20) == 1)
+            {
+                Disaster d = rand.Next(1) switch // increase random max value to the number of disasters
+                {
+                    0 => new SnowStorm(),
+                    //1 => new [insert disaster here](),
+                    _ => throw new InvalidOperationException("Unsupported disaster type.")
+                };
 
-            for (int latitude = 0; latitude < Height; latitude++)
+                MessageBox.Show($"A NEW DISASTER HAS OCCURRED\nName: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}");
+            }
+            if (ActiveDisaster is not null)
+                ActiveDisaster.Effects(ref terrain);
+            else
+                ActiveDisaster = rand.Next(100) < 20 ? DisasterQueue.Remove(0) : null;
+
+            for (int latitude = 0; latitude < Height; latitude++) // update tiles
             {
                 for (int longitude = 0; longitude < Width; longitude++)
                 {
                     Tile tile = terrain[latitude, longitude];
-                    if (TotalDays == YearLength)
-                        tile.Biome = CompareBiome(tile.Altitude, tile.Biotemperature, tile.PrecipitationAnnual);
                     tile.Update(Day % YearLength / 12 == 0); // update foliage 12 times a year
                 }
             }
@@ -666,7 +698,7 @@ namespace Plant_Evolution_Simulation.Code
                 YearLength = Convert.ToInt16(sr.ReadLine());
                 TotalDays = Convert.ToInt16(sr.ReadLine());
             }
-            Generate();
+            Generate(false);
             for (int i = 0; i < Height; i++)
             {
                 for (int j = 0; j < Width; j++)

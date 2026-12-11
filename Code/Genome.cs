@@ -11,8 +11,7 @@ namespace Plant_Evolution_Simulation.Code
         public double WaterRange;
 
         public double MaxHealth;
-        public int ReproductionStages; // Better chance of offspring living // Less offspring and energy
-        public int ReproductionAgePerStage; // Better chance of offspring living // Less offspring and energy
+        public double LowestLeavesRatio;
         public int ReproductionAge; // More offspring throughout life // Less energy for other things
 
         public double PriorityHealth; // More energy for healing // less energy for other things
@@ -31,20 +30,19 @@ namespace Plant_Evolution_Simulation.Code
 
             Genome genes = new Genome
             {
-                SunlightAbsorptionEfficiency = Math.Round(SunlightAbsorptionEfficiency * random.Next(90, 110) / 100.0, 2),
+                SunlightAbsorptionEfficiency = Math.Clamp(Math.Round(SunlightAbsorptionEfficiency * random.Next(90, 110) / 100.0, 2), 0, 1),
                 TemperatureOptimal = Math.Round(TemperatureOptimal * random.Next(90, 110) / 100.0, 2),
                 TemperatureRange = Math.Round(TemperatureRange * random.Next(90, 110) / 100.0, 2),
                 WaterOptimal = Math.Round(WaterOptimal * random.Next(90, 110) / 100.0, 2),
                 WaterRange = Math.Round(WaterRange * random.Next(90, 110) / 100.0, 2),
                 MaxHealth = Math.Round(MaxHealth * random.Next(90, 110) / 100.0, 2),
-                ReproductionStages = (int)Math.Round(ReproductionStages * random.Next(90, 110) / 100.0),
-                ReproductionAgePerStage = (int)Math.Round(ReproductionAgePerStage * random.Next(90, 110) / 100.0),
-                ReproductionAge = (int)Math.Round(ReproductionAge * random.Next(90, 110) / 100.0),
-                PriorityHealth = Math.Round(Math.Max(PriorityHealth * random.Next(90, 110) / 100.0, 0.95), 2),
-                PrioritySeeds = Math.Round(Math.Max(PrioritySeeds * random.Next(90, 110) / 100.0, 0.95), 2),
-                PriorityStore = Math.Round(Math.Max(PriorityStore * random.Next(90, 110) / 100.0, 0.95), 2),
-                PriorityGrowthShoots = Math.Round(Math.Max(PriorityGrowthShoots * random.Next(90, 110) / 100.0, 0.95), 2),
-                PriorityGrowthRoots = Math.Round(Math.Max(PriorityGrowthRoots * random.Next(90, 110) / 100.0, 0.95), 2)
+                LowestLeavesRatio = Math.Round(Math.Clamp(MaxHealth * random.Next(90, 110) / 100.0, 0, 1), 2),
+                ReproductionAge = Math.Max(ReproductionAge + random.Next(-10, 10) / 10, 1),
+                PriorityHealth = Math.Round(Math.Clamp(PriorityHealth * random.Next(90, 110) / 100.0, 0, 0.95), 2),
+                PrioritySeeds = Math.Round(Math.Clamp(PrioritySeeds * random.Next(90, 110) / 100.0, 0, 0.95), 2),
+                PriorityStore = Math.Round(Math.Clamp(PriorityStore * random.Next(90, 110) / 100.0, 0, 0.95), 2),
+                PriorityGrowthShoots = Math.Round(Math.Clamp(PriorityGrowthShoots * random.Next(90, 110) / 100.0, 0,0.95), 2),
+                PriorityGrowthRoots = Math.Round(Math.Clamp(PriorityGrowthRoots * random.Next(90, 110) / 100.0, 0, 0.95), 2)
             };
 
             return genes;
@@ -61,8 +59,7 @@ namespace Plant_Evolution_Simulation.Code
                 genes.WaterOptimal = Convert.ToDouble(sr.ReadLine());
                 genes.WaterRange = Convert.ToDouble(sr.ReadLine());
                 genes.MaxHealth = Convert.ToDouble(sr.ReadLine());
-                genes.ReproductionStages = Convert.ToInt16(sr.ReadLine());
-                genes.ReproductionAgePerStage = Convert.ToInt16(sr.ReadLine());
+                genes.LowestLeavesRatio = Convert.ToDouble(sr.ReadLine());
                 genes.ReproductionAge = Convert.ToInt16(sr.ReadLine());
                 genes.PriorityHealth = Convert.ToDouble(sr.ReadLine());
                 genes.PrioritySeeds = Convert.ToDouble(sr.ReadLine());

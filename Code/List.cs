@@ -52,8 +52,9 @@ namespace Plant_Evolution_Simulation.Code
             return positions.Array();
         }
 
-        public void Remove(int pos)
+        public T Remove(int pos)
         {
+            T item = list[pos];
             for(int i = 0; i < Count - 1; i++)
             {
                 if (i >= pos)
@@ -69,20 +70,21 @@ namespace Plant_Evolution_Simulation.Code
                 }
                 list = temporaryList;
             }
-            return;
+            return item;
         }
 
-        public void Remove(int[] positions)
+        public T[] Remove(int[] positions)
         {
+            List<T> list = new List<T>();
             foreach (int pos in positions)
-                Remove(pos);
-            return;
+                list.Add(Remove(pos));
+            return list.Array();
         }
 
-        public void Remove(T element)
+        public object Remove(T element)
         {
-            Remove(Find(element));
-            return;
+            T[] list = Remove(Find(element));
+            return list.Length > 0 ? list : list[0];
         }
 
         public void Clear()

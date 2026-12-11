@@ -23,8 +23,6 @@ namespace Plant_Evolution_Simulation.Code
         Gene_WaterOptimal,
         Gene_WaterRange,
         Gene_MaxHealth,
-        Gene_ReproductionStages,
-        Gene_OffspringMaxAge,
         Gene_ReproductionAge
     }
 
@@ -199,15 +197,6 @@ namespace Plant_Evolution_Simulation.Code
                         break;
                     case GraphMetrics.Gene_MaxHealth:
                         sums[0] += plant.Genes.MaxHealth;
-                        break;
-                    case GraphMetrics.Gene_ReproductionStages:
-                        sums[0] += plant.Genes.ReproductionStages;
-                        break;
-                    case GraphMetrics.Gene_OffspringMaxAge:
-                        sums[0] += plant.Genes.ReproductionAgePerStage;
-                        break;
-                    case GraphMetrics.Gene_ReproductionAge:
-                        sums[0] += plant.Genes.ReproductionAge;
                         break;
                 }
             }
