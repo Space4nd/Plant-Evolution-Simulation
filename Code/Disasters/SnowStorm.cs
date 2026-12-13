@@ -42,7 +42,7 @@ namespace Plant_Evolution_Simulation.Code.Disasters
         public SnowStorm()
         {
             Random rand = new();
-            strength = (1 - 10 * Math.Pow(Math.Abs(z) - 0.9, 2)) * rand.Next(30, 100) / 100; // 0.9 is the optimal latitude ( -1 to 1) for the disaster
+            strength = Math.Round((1 - 10 * Math.Pow(Math.Abs(z) - 0.9, 2)) * rand.Next(30, 100) / 100, 3); // 0.9 is the optimal latitude ( -1 to 1) for the disaster
             duration = rand.Next(5, 20); // Between 5 and 20 days long
             size = 0.15; // maximum range of disaster
             name = "Snow Storm";

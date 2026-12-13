@@ -7,19 +7,17 @@ namespace Plant_Evolution_Simulation
     public partial class MainForm : Form
     {
         #region Colours [Light Dark] & Fonts
-        public static int LightDark = 0; // 0 = light, 1 = dark
-        public static Color[] BgApp = new[] { Color.FromArgb(246, 245, 232), Color.FromArgb(23, 26, 18) };
-        public static Color[] BgSidebar = new[] { Color.FromArgb(232, 232, 212), Color.FromArgb(33, 39, 25) };
-        public static Color[] BgSurface = new[] { Color.FromArgb(255, 253, 244), Color.FromArgb(41, 47, 32) };
-        public static Color[] BgInput = new[] { Color.FromArgb(236, 236, 217), Color.FromArgb(35, 41, 27) };
-        public static Color[] BorderColour = new[] { Color.FromArgb(207, 210, 184), Color.FromArgb(59, 68, 44) };
-        public static Color[] Accent = new[] { Color.FromArgb(113, 140, 69), Color.FromArgb(113, 143, 61) };
-        public static Color[] TextPrimary = new[] { Color.FromArgb(32, 37, 25), Color.FromArgb(245, 247, 233) };
-        public static Color[] TextSecondary = new[] { Color.FromArgb(81, 88, 70), Color.FromArgb(208, 214, 191) };
-        public static Color[] TextMuted = new[] { Color.FromArgb(119, 125, 104), Color.FromArgb(153, 163, 135) };
-        public static Color[] Success = new[] { Color.FromArgb(137, 211, 120), Color.FromArgb(36, 52, 25) };
-        public static Color[] Warning = new[] { Color.FromArgb(211, 178, 120), Color.FromArgb(52, 47, 25) };
-        public static Color[] Danger = new[] { Color.FromArgb(211, 132, 120), Color.FromArgb(52, 25, 25) };
+        public static int LightDark = 1; // 0 = light, 1 = dark
+        public static Color[] BgApp = new[] { Color.FromArgb(240, 242, 235), Color.FromArgb(22, 31, 2) };
+        public static Color[] BgSurface = new[] { Color.FromArgb(247, 247, 245), Color.FromArgb(18, 26, 1) };
+        public static Color[] BgInput = new[] { Color.FromArgb(233, 237, 225), Color.FromArgb(26, 36, 3) };
+        public static Color[] BorderColour = new[] { Color.FromArgb(220, 227, 207), Color.FromArgb(34, 46, 5) };
+        public static Color[] Accent = new[] { Color.FromArgb(102, 127, 57), Color.FromArgb(102, 127, 57) };
+        public static Color[] TextPrimary = new[] { Color.FromArgb(22, 31, 2), Color.FromArgb(240, 242, 235) };
+        public static Color[] TextSecondary = new[] { Color.FromArgb(34, 46, 5), Color.FromArgb(220, 227, 207) };
+        public static Color[] Success = new[] { Color.FromArgb(134, 191, 134), Color.FromArgb(45, 64, 45) };
+        public static Color[] Warning = new[] { Color.FromArgb(191, 172, 134), Color.FromArgb(64, 57, 45) };
+        public static Color[] Danger = new[] { Color.FromArgb(191, 134, 134), Color.FromArgb(64, 45, 45) };
 
         public static Font FontH1 = new ("Georgia", 28F, FontStyle.Bold);
         public static Font FontH2 = new ("Georgia", 18F, FontStyle.Regular);
@@ -161,7 +159,7 @@ namespace Plant_Evolution_Simulation
                 case Button button:
                     button.FlatStyle = FlatStyle.Flat;
                     button.FlatAppearance.BorderColor = BorderColour[LightDark];
-                    button.BackColor = BgSidebar[LightDark];
+                    button.BackColor = BgInput[LightDark];
                     button.ForeColor = TextPrimary[LightDark];
                     button.FlatAppearance.MouseOverBackColor = BgSurface[LightDark];
                     button.FlatAppearance.MouseDownBackColor = BorderColour[LightDark];

@@ -197,7 +197,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
                     t.BackColor = MainForm.BgInput[MainForm.LightDark];
                     buttonCreate.Enabled = true;
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     t.BackColor = MainForm.Danger[MainForm.LightDark];
                     buttonCreate.Enabled = false;
@@ -214,7 +214,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
                     case '1':
                         trackBar1.Value = 90;
                         trackBar2.Value = 19500;
-                        trackBar3.Value = 11000;
+                        trackBar3.Value = 10000;
                         trackBar3.Maximum = 30000;
                         trackBar4.Value = 365;
                         break;

@@ -24,7 +24,6 @@ namespace Plant_Evolution_Simulation
 
         private void ButtonBack_Click(object sender, EventArgs e)
         {
-            buttonSave.PerformClick();
             (Parent as MainForm).SwitchScreen(new StartScreen());
         }
 
@@ -253,6 +252,11 @@ namespace Plant_Evolution_Simulation
         {
             for (int i = 0; i < Convert.ToInt16(textBoxStep.Text); i++)
                 Terrain.Step();
+        }
+
+        private void ButtonRePlant_Click(object sender, EventArgs e)
+        {
+            Terrain.FillWithPlants();
         }
     }
 }

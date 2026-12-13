@@ -5,6 +5,7 @@ namespace Plant_Evolution_Simulation.Code
 {
     public class Tile
     {
+        #region Global Variables
         public Biome Biome; // not saved to file
         private const int Layers = 80;
         public double DistanceToEpicentre;
@@ -18,7 +19,6 @@ namespace Plant_Evolution_Simulation.Code
         private readonly List<Plant> Born = new();
         private readonly List<Plant> Dead = new();
         public double[] FoliageDensity = new double[Layers]; // percent sunlight that reaches each layer
-        public double[] GroundWater = new double[Layers];
 
         public int Altitude; // above sea level
         public double Albedo; // "reflectiveness" of the surface
@@ -34,6 +34,7 @@ namespace Plant_Evolution_Simulation.Code
         public double Sunlight;
         public double Temperature;
         public double WaterPotential;
+        #endregion
 
         public Tile(double latitude, double longitude, int earthRadius, double deltaLatitude)
         {
@@ -45,7 +46,7 @@ namespace Plant_Evolution_Simulation.Code
             Position[0] = ring * Math.Cos(lonRad);
             Position[1] = ring * Math.Sin(lonRad);
             Position[2] = z;
-            Area = earthRadius * earthRadius * deltaLatitude * Math.Abs(Math.Sin(2 * deltaLatitude) - Math.Sin(deltaLatitude));
+            Area = 50000;// earthRadius * earthRadius * deltaLatitude * Math.Abs(Math.Sin(2 * deltaLatitude) - Math.Sin(deltaLatitude));
 
             Albedo = 0;
             CloudCoverage = 0;
@@ -55,7 +56,7 @@ namespace Plant_Evolution_Simulation.Code
         private static int FoliageLayer(Plant p)
         {
             int layer = (int)Math.Round((p.Height + p.LowestLeaves) / 2);
-            return layer < 0 ? 0 : (layer >= Layers ? Layers - 1 : layer);
+            return layer >= Layers ? Layers - 1 : layer;
         }
 
         public void Update(bool updateFoliage)
@@ -81,10 +82,10 @@ namespace Plant_Evolution_Simulation.Code
             {
                 Plant p = Plants.Item(i);
                 double gap = p.Height - p.LowestLeaves;
-                double sun = Sunlight * FoliageDensity[(int)Math.Round((p.Height + p.LowestLeaves) / 2)] * DaylightHours;
+                double sun = Sunlight * FoliageDensity[FoliageLayer(p)] * DaylightHours;
                 sun *= 2 * p.Width * Math.Sqrt(2 * gap * gap + p.Width * p.Width) / 5431; // power * filtered * leaf area = energy absorbed
-                double rain = Math.Round(Precipitation * p.Width * p.Width / Area, 3);
-                p.Update(Math.Round(sun, 2), Temperature, rain);
+                double water = Math.Round(Precipitation * p.Width * p.Width / Area, 3) + Precipitation * p.Depth / 160 + Humidity * 10;
+                p.Update(Math.Round(sun, 2), Temperature, water);
             }
             foreach (Plant p in Dead.Array())
             {
@@ -98,6 +99,13 @@ namespace Plant_Evolution_Simulation.Code
             Dead.Clear();
         }
 
+        public void AddPlant(Plant plant)
+        {
+            Plants.Add(plant);
+            plant.Germinate += Germinate;
+            plant.Death += KillPlant;
+        }
+
         public void Germinate(Plant plant)
         {
             Born.Add(plant);
@@ -108,27 +116,6 @@ namespace Plant_Evolution_Simulation.Code
         public void KillPlant(Plant plant)
         {
             Dead.Add(plant);
-        }
-
-        public void Save(DirectoryInfo directory)
-        {
-            int i = 0;
-            foreach (Plant p in Plants.Array())
-            {
-                p.Save(new FileInfo(Path.Combine(directory.FullName, $"Plant_{i.ToString("D3")}")));
-                i++;
-            }
-        }
-
-        public void Load(DirectoryInfo directory)
-        {
-            foreach (FileInfo plantFile in directory.GetFiles())
-            {
-                Plant plant = Plant.Load(plantFile);
-                Plants.Add(plant);
-                plant.Germinate += Germinate;
-                plant.Death += KillPlant;
-            }
         }
     }
 }

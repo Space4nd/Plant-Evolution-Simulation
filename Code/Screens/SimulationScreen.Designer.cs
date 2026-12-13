@@ -53,6 +53,7 @@
             buttonSave = new Button();
             textBoxStep = new TextBox();
             buttonStep = new Button();
+            buttonRePlant = new Button();
             ((System.ComponentModel.ISupportInitialize)trackBar1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar2).BeginInit();
             ((System.ComponentModel.ISupportInitialize)trackBar3).BeginInit();
@@ -282,7 +283,7 @@
             buttonSave.UseVisualStyleBackColor = true;
             buttonSave.Click += ButtonSave_Click;
             // 
-            // textBox1
+            // textBoxStep
             // 
             textBoxStep.Location = new Point(416, 224);
             textBoxStep.Name = "textBoxStep";
@@ -290,20 +291,31 @@
             textBoxStep.TabIndex = 33;
             textBoxStep.TextChanged += TextBoxStep_TextChanged;
             // 
-            // button1
+            // buttonStep
             // 
             buttonStep.Location = new Point(416, 257);
-            buttonStep.Name = "button1";
+            buttonStep.Name = "buttonStep";
             buttonStep.Size = new Size(125, 42);
             buttonStep.TabIndex = 34;
             buttonStep.Text = "Step Days";
             buttonStep.UseVisualStyleBackColor = true;
             buttonStep.Click += ButtonStep_Click;
             // 
+            // button1
+            // 
+            buttonRePlant.Location = new Point(298, 407);
+            buttonRePlant.Name = "buttonRePlant";
+            buttonRePlant.Size = new Size(120, 40);
+            buttonRePlant.TabIndex = 35;
+            buttonRePlant.Text = "Re-Plant";
+            buttonRePlant.UseVisualStyleBackColor = true;
+            buttonRePlant.Click += ButtonRePlant_Click;
+            // 
             // SimulationScreen
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(buttonRePlant);
             Controls.Add(buttonStep);
             Controls.Add(textBoxStep);
             Controls.Add(buttonSave);
@@ -364,5 +376,6 @@
         private Button buttonSave;
         private TextBox textBoxStep;
         private Button buttonStep;
+        private Button buttonRePlant;
     }
 }

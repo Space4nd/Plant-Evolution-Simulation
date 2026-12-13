@@ -17,7 +17,7 @@ namespace Plant_Evolution_Simulation.Code
         private double[,,] WeatherTable;
         public List<Graph> Graphs = new();
         public List<Disaster> DisasterQueue = new();
-        public Disaster ActiveDisaster;
+        public Disaster? ActiveDisaster;
 
         public int Width => Height * 2;
         public int Height;
@@ -51,6 +51,45 @@ namespace Plant_Evolution_Simulation.Code
             Directory = directory;
         }
 
+        public Tile Tile(int lat, int lon)
+        {
+            return terrain[lat, lon];
+        }
+
+        public void FillWithPlants()
+        {
+            for (int row = 0; row < Height; row++)
+            {
+                for (int col = 0; col < Width; col++)
+                {
+                    if (terrain[row, col].Altitude > 0)
+                        terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
+                }
+            }
+        }
+
+        private double GetNoise(Tile tile, int octaves, double xOffset, double yOffset, double zOffset)
+        {
+            double height = 0;
+            double amplitude = 1;
+            double frequency = FrequencyInitial;
+            double x = tile.Position[0] + xOffset * 2;
+            double y = tile.Position[1] + yOffset * 2; // the offset has to be x2 since the diameter is 2
+            double z = tile.Position[2] + zOffset * 2;
+
+            for (int i = 0; i < octaves; i++)
+            {
+                double noise = Perlin.GetValue((float)(x * frequency), (float)(y * frequency), (float)(z * frequency));
+                height += noise * amplitude;
+
+                amplitude *= AmplitudePercentageChange;   // reduces amplitude each octave
+                frequency *= FrequencyPercentageChange;    // increases frequency each octave
+            }
+
+            return height;
+        }
+
+        #region Initialisation
         public void Generate(bool seed = true)
         {
             GenerationStatus_Event?.Invoke(0);
@@ -93,7 +132,8 @@ namespace Plant_Evolution_Simulation.Code
             if (seed)
                 FillWithPlants();
 
-            Directory.Create();
+            if (!Directory.Exists)
+                Directory.Create();
             using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Terrain.txt"), false))
             {
                 sw.WriteLine(Height);
@@ -117,46 +157,7 @@ namespace Plant_Evolution_Simulation.Code
                 sw.WriteLine(YearLength);
                 sw.WriteLine(TotalDays);
             }
-            Save();
             GenerationStatus_Event?.Invoke(5);
-        }
-
-        public Tile Tile(int lat, int lon)
-        {
-            return terrain[lat, lon];
-        }
-
-        public void FillWithPlants()
-        {
-            for (int row = 0; row < Height; row++)
-            {
-                for (int col = 0; col < Width; col++)
-                {
-                    if (terrain[row, col].Altitude > 0)
-                        terrain[row, col].Germinate(new Plant(Genome.Load(new DirectoryInfo("..\\..\\..\\Assets\\DefaultGenes.txt"))));
-                }
-            }
-        }
-
-        private double GetNoise(Tile tile, int octaves, double xOffset, double yOffset, double zOffset)
-        {
-            double height = 0;
-            double amplitude = 1;
-            double frequency = FrequencyInitial;
-            double x = tile.Position[0] + xOffset * 2;
-            double y = tile.Position[1] + yOffset * 2; // the offset has to be x2 since the diameter is 2
-            double z = tile.Position[2] + zOffset * 2;
-
-            for (int i = 0; i < octaves; i++)
-            {
-                double noise = Perlin.GetValue((float)(x * frequency), (float)(y * frequency), (float)(z * frequency));
-                height += noise * amplitude;
-
-                amplitude *= AmplitudePercentageChange;   // reduces amplitude each octave
-                frequency *= FrequencyPercentageChange;    // increases frequency each octave
-            }
-
-            return height;
         }
 
         private void InitArray()
@@ -287,6 +288,7 @@ namespace Plant_Evolution_Simulation.Code
                 }
             }   
         }
+        #endregion
 
         public void Weather_Update()
         {
@@ -439,6 +441,45 @@ namespace Plant_Evolution_Simulation.Code
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
         }
 
+        public void Image_PlantCount()
+        {
+            var bitmap = new Bitmap(Width * 3, Height * 3);
+            int max = 0;
+            for (int longitude = 0; longitude < Width; longitude++)
+            {
+                for (int latitude = 0; latitude < Height; latitude++)
+                {
+                    max = Math.Max(max, terrain[latitude, longitude].Plants.Count);
+                }
+            }
+            if (max == 0)
+            {
+                MessageBox.Show("No plants on planet");
+                return;
+            }
+            MessageBox.Show($"Maximum Plant Count: {max}");
+            for (int longitude = 0; longitude < Width; longitude++)
+            {
+                for (int latitude = 0; latitude < Height; latitude++)
+                {
+                    int[] RGB = HSLtoRGB(0, 0, terrain[latitude, longitude].Plants.Count / (double)max);
+                    Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
+
+                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    {
+                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        {
+                            bitmap.SetPixel(i, j, colour);
+                        }
+                    }
+                }
+            }
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\PlantCount_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            if (!File.Exists(path.FullName))
+                bitmap.Save(path.FullName);
+            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
+        }
+
         public void Image_Sunlight()
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
@@ -461,45 +502,6 @@ namespace Plant_Evolution_Simulation.Code
                 }
             }
             FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Sunlight_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
-            if (!File.Exists(path.FullName))
-                bitmap.Save(path.FullName);
-            Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
-        }
-
-        public void Image_PlantCount()
-        {
-            var bitmap = new Bitmap(Width * 3, Height * 3);
-            int max = 0;
-            for (int longitude = 0; longitude < Width; longitude++)
-            {
-                for (int latitude = 0; latitude < Height; latitude++)
-                {
-                    max = Math.Max(max, terrain[latitude, longitude].Plants.Count);
-                }
-            }
-            if (max == 0)
-            {
-                MessageBox.Show("No plants on planet");
-                return;
-            }
-
-            for (int longitude = 0; longitude < Width; longitude++)
-            {
-                for (int latitude = 0; latitude < Height; latitude++)
-                {
-                    int[] RGB = HSLtoRGB(0, 0, terrain[latitude, longitude].Plants.Count / max);
-                    Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
-
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
-                    {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
-                        {
-                            bitmap.SetPixel(i, j, colour);
-                        }
-                    }
-                }
-            }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\PlantCount_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -623,22 +625,34 @@ namespace Plant_Evolution_Simulation.Code
             TotalDays++;
 
             Weather_Update();
-            Random rand = new Random();
-            if (rand.Next(20) == 1)
-            {
-                Disaster d = rand.Next(1) switch // increase random max value to the number of disasters
-                {
-                    0 => new SnowStorm(),
-                    //1 => new [insert disaster here](),
-                    _ => throw new InvalidOperationException("Unsupported disaster type.")
-                };
+            //Random rand = new Random();
+            //if (rand.Next(20) == 1)
+            //{
+            //    Disaster d = rand.Next(1) switch // increase random max value to the number of disasters
+            //    {
+            //        0 => new SnowStorm(),
+            //        //1 => new [insert disaster here](),
+            //        _ => throw new InvalidOperationException("Unsupported disaster type.")
+            //    };
+            //    DisasterQueue.Add(d);
+            //}
+            //if (ActiveDisaster is not null)
+            //{
+            //    ActiveDisaster.Effects(ref terrain);
+            //    if (ActiveDisaster.duration <= 0)
+            //        ActiveDisaster = null;
 
-                MessageBox.Show($"A NEW DISASTER HAS OCCURRED\nName: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}");
-            }
-            if (ActiveDisaster is not null)
-                ActiveDisaster.Effects(ref terrain);
-            else
-                ActiveDisaster = rand.Next(100) < 20 ? DisasterQueue.Remove(0) : null;
+            //}
+            //else
+            //{
+            //    if (DisasterQueue.Count > 0 && rand.Next(20) == 1)
+            //    {
+            //        Disaster d = DisasterQueue.Remove(0);
+            //        ActiveDisaster = d;
+            //        d.Trigger(ref terrain);
+            //        MessageBox.Show($"A NEW DISASTER HAS OCCURRED\nName: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}");
+            //    }
+            //}
 
             for (int latitude = 0; latitude < Height; latitude++) // update tiles
             {
@@ -655,15 +669,18 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Save()
         {
-            for (int i = 0; i < Height; i++)
+            using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Plants.txt"), false))
             {
-                for (int j = 0; j < Width; j++)
+                for (int i = 0; i < Height; i++)
                 {
-                    DirectoryInfo sub = new(Path.Combine(Directory.FullName, $"Tile_{i.ToString("D3")}_{j.ToString("D3")}"));
-                    if (sub.Exists)
-                        sub.Delete(true);
-                    sub.Create();
-                    terrain[i, j].Save(sub);
+                    for (int j = 0; j < Width; j++)
+                    {
+                        foreach (Plant p in terrain[i, j].Plants.Array())
+                        {
+                            sw.WriteLine($"{i},{j},{p.ToCsv()}");
+                            sw.WriteLine(p.Genes.ToCsv());
+                        }
+                    }
                 }
             }
             //subDirectory = Directory.CreateSubdirectory("Graphs");
@@ -699,12 +716,17 @@ namespace Plant_Evolution_Simulation.Code
                 TotalDays = Convert.ToInt16(sr.ReadLine());
             }
             Generate(false);
-            for (int i = 0; i < Height; i++)
+
+            string path = Path.Combine(Directory.FullName, "Plants.txt");
+            if (!File.Exists(Path.Combine(path)))
+                return;
+
+            string[] lines = File.ReadAllLines(path);
+            for (int n = 0; n < lines.Length - 1; n += 2)
             {
-                for (int j = 0; j < Width; j++)
-                {
-                    terrain[i, j].Load(new DirectoryInfo(Path.Combine(Directory.FullName, $"Tile_{i.ToString("D3")}_{j.ToString("D3")}")));
-                }
+                string[] head = lines[n].Split(',', 3); // row, col, rest of plant data
+                Plant plant = Plant.FromCsv(head[2], lines[n + 1]);
+                terrain[Convert.ToInt16(head[0]), Convert.ToInt16(head[1])].AddPlant(plant);
             }
             //foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
             //{

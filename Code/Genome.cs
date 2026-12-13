@@ -1,5 +1,5 @@
-﻿using System;
-using System.IO;
+﻿using System.Globalization;
+
 namespace Plant_Evolution_Simulation.Code
 {
     public class Genome
@@ -36,7 +36,7 @@ namespace Plant_Evolution_Simulation.Code
                 WaterOptimal = Math.Round(WaterOptimal * random.Next(90, 110) / 100.0, 2),
                 WaterRange = Math.Round(WaterRange * random.Next(90, 110) / 100.0, 2),
                 MaxHealth = Math.Round(MaxHealth * random.Next(90, 110) / 100.0, 2),
-                LowestLeavesRatio = Math.Round(Math.Clamp(MaxHealth * random.Next(90, 110) / 100.0, 0, 1), 2),
+                LowestLeavesRatio = Math.Round(Math.Clamp(LowestLeavesRatio * random.Next(90, 110) / 100.0, 0, 0.19), 2),
                 ReproductionAge = Math.Max(ReproductionAge + random.Next(-10, 10) / 10, 1),
                 PriorityHealth = Math.Round(Math.Clamp(PriorityHealth * random.Next(90, 110) / 100.0, 0, 0.95), 2),
                 PrioritySeeds = Math.Round(Math.Clamp(PrioritySeeds * random.Next(90, 110) / 100.0, 0, 0.95), 2),
@@ -68,6 +68,35 @@ namespace Plant_Evolution_Simulation.Code
                 genes.PriorityGrowthRoots = Convert.ToDouble(sr.ReadLine());
             }
             return genes;
+        }
+
+        public string ToCsv()
+        {
+            return $"{Math.Round(SunlightAbsorptionEfficiency, 3)},{Math.Round(TemperatureOptimal, 3)},{Math.Round(TemperatureRange, 3)}," +
+                $"{Math.Round(WaterOptimal, 3)},{Math.Round(WaterRange, 3)},{Math.Round(MaxHealth, 3)}," +
+                $"{Math.Round(LowestLeavesRatio, 3)},{ReproductionAge},{Math.Round(PriorityHealth, 3)}," +
+                $"{Math.Round(PrioritySeeds, 3)},{Math.Round(PriorityStore, 3)},{Math.Round(PriorityGrowthShoots, 3)},{Math.Round(PriorityGrowthRoots, 3)}";
+        }
+
+        public static Genome FromCsv(string line)
+        {
+            string[] p = line.Split(',');
+            return new Genome
+            {
+                SunlightAbsorptionEfficiency = Convert.ToDouble(p[0]),
+                TemperatureOptimal = Convert.ToDouble(p[1]),
+                TemperatureRange = Convert.ToDouble(p[2]),
+                WaterOptimal = Convert.ToDouble(p[3]),
+                WaterRange = Convert.ToDouble(p[4]),
+                MaxHealth = Convert.ToDouble(p[5]),
+                LowestLeavesRatio = Convert.ToDouble(p[6]),
+                ReproductionAge = Convert.ToInt16(p[7]),
+                PriorityHealth = Convert.ToDouble(p[8]),
+                PrioritySeeds = Convert.ToDouble(p[9]),
+                PriorityStore = Convert.ToDouble(p[10]),
+                PriorityGrowthShoots = Convert.ToDouble(p[11]),
+                PriorityGrowthRoots = Convert.ToDouble(p[12])
+            };
         }
     }
 }
