@@ -57,6 +57,7 @@ namespace Plant_Evolution_Simulation
                 }
                 else
                 {
+                    Cursor = Cursors.WaitCursor;
                     Terrain terrain = new Terrain(new DirectoryInfo($"..\\..\\..\\Saves\\Save_{index}"));
                     terrain.Load();
                     (Parent as MainForm).SwitchScreen(new SimulationScreen(terrain));

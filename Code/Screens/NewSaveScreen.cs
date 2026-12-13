@@ -27,6 +27,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
         {
             if (sender is Button button && button.Text == "Create!")
             {
+                Cursor = Cursors.WaitCursor;
                 t = new(SaveDirectory);
                 buttonTab1.Height = 31;
                 buttonTab2.Height = 31;
@@ -68,10 +69,10 @@ namespace Plant_Evolution_Simulation.Code.Screens
                 buttonTab2.Enabled = true;
                 buttonTab3.Enabled = true;
                 buttonTab4.Enabled = true;
+                Cursor = Cursors.Default;
             }
             else
             {
-                SaveDirectory.CreateSubdirectory("Images");
                 NewTerrainEvent.Invoke(t);
             }
         }
@@ -197,7 +198,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
                     t.BackColor = MainForm.BgInput[MainForm.LightDark];
                     buttonCreate.Enabled = true;
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     t.BackColor = MainForm.Danger[MainForm.LightDark];
                     buttonCreate.Enabled = false;
@@ -214,7 +215,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
                     case '1':
                         trackBar1.Value = 90;
                         trackBar2.Value = 19500;
-                        trackBar3.Value = 11000;
+                        trackBar3.Value = 10000;
                         trackBar3.Maximum = 30000;
                         trackBar4.Value = 365;
                         break;

@@ -75,6 +75,7 @@ namespace Plant_Evolution_Simulation
                 buttonTheme.Text = "Dark Mode";
             else
                 buttonTheme.Text = "Light Mode";
+            ValidateColours();
         }
 
         private void BackButton_Click(object sender, EventArgs e)
