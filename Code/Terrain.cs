@@ -661,11 +661,11 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            //subDirectory = Directory.CreateSubdirectory("Graphs");
-            //foreach (Graph g in Graphs.Array())
-            //{
-            //    g.Save(subDirectory.CreateSubdirectory(g.Name));
-            //}
+            DirectoryInfo subDirectory = Directory.CreateSubdirectory("Graphs");
+            foreach (Graph g in Graphs.Array())
+            {
+                g.Save(subDirectory.CreateSubdirectory(g.Name));
+            }
         }
 
         public void SaveTerrain()
@@ -737,10 +737,10 @@ namespace Plant_Evolution_Simulation.Code
                 Plant plant = Plant.FromCsv(head[2], lines[n + 1]);
                 terrain[Convert.ToInt16(head[0]), Convert.ToInt16(head[1])].AddPlant(plant);
             }
-            //foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
-            //{
-            //    Graphs.Add(Graph.Load(this, directory));
-            //}
+            foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
+            {
+                Graphs.Add(Graph.Load(this, directory));
+            }
         }
     }
 }
