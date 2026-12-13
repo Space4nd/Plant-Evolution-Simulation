@@ -132,31 +132,8 @@ namespace Plant_Evolution_Simulation.Code
             if (seed)
                 FillWithPlants();
 
-            if (!Directory.Exists)
-                Directory.Create();
-            using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Terrain.txt"), false))
-            {
-                sw.WriteLine(Height);
-                sw.WriteLine(Seed);
-                sw.WriteLine(AltitudeRange);
-                sw.WriteLine(AmplitudePercentageChange);
-                sw.WriteLine(AxialTilt);
-                sw.WriteLine(CloudHumidityCutOff);
-                sw.WriteLine(DayOffset);
-                sw.WriteLine(EarthSunDist);
-                sw.WriteLine(FrequencyInitial);
-                sw.WriteLine(FrequencyPercentageChange);
-                sw.WriteLine(HumidityBaseline);
-                sw.WriteLine(HumidityDistanceLimit);
-                sw.WriteLine(PrecipitationMax);
-                sw.WriteLine(RainHumidityCutOff);
-                sw.WriteLine(SeaLevel);
-                sw.WriteLine(SolarConstant);
-                sw.WriteLine(TemperatureAvg);
-                sw.WriteLine(TemperatureRange);
-                sw.WriteLine(YearLength);
-                sw.WriteLine(TotalDays);
-            }
+            TotalDays = 0;
+            SaveTerrain();
             GenerationStatus_Event?.Invoke(5);
         }
 
@@ -380,7 +357,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Altitude_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Altitude_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -405,7 +382,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Biome_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Biome_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -435,7 +412,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Cloud_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Cloud_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -474,7 +451,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\PlantCount_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"PlantCount_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -501,7 +478,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Sunlight_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Sunlight_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -543,7 +520,7 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            FileInfo path = new(Path.Combine(Directory.FullName, $"Images\\Temperature_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
+            FileInfo path = new(Path.Combine(Directory.FullName, $"Temperature_{Year.ToString("D3")}-{Day.ToString("D3")}.bmp"));
             if (!File.Exists(path.FullName))
                 bitmap.Save(path.FullName);
             Process.Start(new ProcessStartInfo(path.FullName) { UseShellExecute = true });
@@ -669,6 +646,7 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Save()
         {
+            SaveTerrain();
             using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Plants.txt"), false))
             {
                 for (int i = 0; i < Height; i++)
@@ -690,8 +668,38 @@ namespace Plant_Evolution_Simulation.Code
             //}
         }
 
+        public void SaveTerrain()
+        {
+            if (!Directory.Exists)
+                Directory.Create();
+            using (StreamWriter sw = new StreamWriter(Path.Combine(Directory.FullName, "Terrain.txt"), false))
+            {
+                sw.WriteLine(Height);
+                sw.WriteLine(Seed);
+                sw.WriteLine(AltitudeRange);
+                sw.WriteLine(AmplitudePercentageChange);
+                sw.WriteLine(AxialTilt);
+                sw.WriteLine(CloudHumidityCutOff);
+                sw.WriteLine(DayOffset);
+                sw.WriteLine(EarthSunDist);
+                sw.WriteLine(FrequencyInitial);
+                sw.WriteLine(FrequencyPercentageChange);
+                sw.WriteLine(HumidityBaseline);
+                sw.WriteLine(HumidityDistanceLimit);
+                sw.WriteLine(PrecipitationMax);
+                sw.WriteLine(RainHumidityCutOff);
+                sw.WriteLine(SeaLevel);
+                sw.WriteLine(SolarConstant);
+                sw.WriteLine(TemperatureAvg);
+                sw.WriteLine(TemperatureRange);
+                sw.WriteLine(YearLength);
+                sw.WriteLine(TotalDays);
+            }
+        }
+
         public void Load()
         {
+            int totalDays;
             using (StreamReader sr = new StreamReader(Path.Combine(Directory.FullName, "Terrain.txt")))
             {
                 Height = Convert.ToInt16(sr.ReadLine());
@@ -713,9 +721,10 @@ namespace Plant_Evolution_Simulation.Code
                 TemperatureAvg = Convert.ToInt16(sr.ReadLine());
                 TemperatureRange = Convert.ToInt16(sr.ReadLine());
                 YearLength = Convert.ToInt16(sr.ReadLine());
-                TotalDays = Convert.ToInt16(sr.ReadLine());
+                totalDays = Convert.ToInt16(sr.ReadLine());
             }
             Generate(false);
+            TotalDays = totalDays;
 
             string path = Path.Combine(Directory.FullName, "Plants.txt");
             if (!File.Exists(Path.Combine(path)))

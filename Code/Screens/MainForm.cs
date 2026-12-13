@@ -7,7 +7,7 @@ namespace Plant_Evolution_Simulation
     public partial class MainForm : Form
     {
         #region Colours [Light Dark] & Fonts
-        public static int LightDark = 1; // 0 = light, 1 = dark
+        public static int LightDark = 0; // 0 = light, 1 = dark
         public static Color[] BgApp = new[] { Color.FromArgb(240, 242, 235), Color.FromArgb(22, 31, 2) };
         public static Color[] BgSurface = new[] { Color.FromArgb(247, 247, 245), Color.FromArgb(18, 26, 1) };
         public static Color[] BgInput = new[] { Color.FromArgb(233, 237, 225), Color.FromArgb(26, 36, 3) };
@@ -147,11 +147,6 @@ namespace Plant_Evolution_Simulation
         {
             switch (c)
             {
-                case TabPage tabPage:
-                    tabPage.BackColor = Success[LightDark];
-                    tabPage.ForeColor = Danger[LightDark];
-                    break;
-
                 case Panel:
                     c.BackColor = BgSurface[LightDark];
                     break;
@@ -163,17 +158,20 @@ namespace Plant_Evolution_Simulation
                     button.ForeColor = TextPrimary[LightDark];
                     button.FlatAppearance.MouseOverBackColor = BgSurface[LightDark];
                     button.FlatAppearance.MouseDownBackColor = BorderColour[LightDark];
+                    button.Cursor = Cursors.Hand;
                     break;
 
                 case ComboBox comboBox:
                     comboBox.FlatStyle = FlatStyle.Flat;
                     comboBox.BackColor = BgInput[LightDark];
                     comboBox.ForeColor = TextPrimary[LightDark];
+                    comboBox.Cursor = Cursors.Hand;
                     break;
 
                 case TextBox textBox:
                     textBox.BackColor = BgInput[LightDark];
                     textBox.ForeColor = TextSecondary[LightDark];
+                    textBox.Cursor = Cursors.IBeam;
                     break;
 
                 case Label:
@@ -184,6 +182,7 @@ namespace Plant_Evolution_Simulation
 
                 case TrackBar:
                     c.BackColor = c.Parent.BackColor;
+                    c.Cursor = Cursors.SizeWE;
                     break;
 
                 default:

@@ -98,7 +98,7 @@
             trackBar18 = new TrackBar();
             labelFreqChange = new Label();
             labelFreqInit = new Label();
-            labelAltitudeChange = new Label();
+            labelAmplitudeChange = new Label();
             panel1 = new Panel();
             panel2 = new Panel();
             panelTab1.SuspendLayout();
@@ -813,7 +813,7 @@
             panelTab4.Controls.Add(trackBar18);
             panelTab4.Controls.Add(labelFreqChange);
             panelTab4.Controls.Add(labelFreqInit);
-            panelTab4.Controls.Add(labelAltitudeChange);
+            panelTab4.Controls.Add(labelAmplitudeChange);
             panelTab4.Location = new Point(3, 34);
             panelTab4.Name = "panelTab4";
             panelTab4.Size = new Size(794, 367);
@@ -919,12 +919,12 @@
             // 
             // labelAltitudeChange
             // 
-            labelAltitudeChange.AutoSize = true;
-            labelAltitudeChange.Location = new Point(300, 30);
-            labelAltitudeChange.Name = "labelAltitudeChange";
-            labelAltitudeChange.Size = new Size(132, 20);
-            labelAltitudeChange.TabIndex = 0;
-            labelAltitudeChange.Text = "Altitude % Change";
+            labelAmplitudeChange.AutoSize = true;
+            labelAmplitudeChange.Location = new Point(300, 30);
+            labelAmplitudeChange.Name = "labelAltitudeChange";
+            labelAmplitudeChange.Size = new Size(149, 20);
+            labelAmplitudeChange.TabIndex = 0;
+            labelAmplitudeChange.Text = "Amplitude % Change";
             // 
             // panel1
             // 
@@ -946,11 +946,11 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(panelTab1);
-            Controls.Add(panel1);
             Controls.Add(panelTab4);
             Controls.Add(panelTab3);
             Controls.Add(panelTab2);
+            Controls.Add(panelTab1);
+            Controls.Add(panel1);
             Controls.Add(buttonTab2);
             Controls.Add(buttonTab1);
             Controls.Add(buttonCreate);
@@ -1012,7 +1012,7 @@
         private Label labelSolarConst;
         private Label labelHumidityBase;
         private Label labelAxialTilt;
-        private Label labelAltitudeChange;
+        private Label labelAmplitudeChange;
         private Label labelFreqChange;
         private Label labelFreqInit;
         private Label labelHumidityScaling;

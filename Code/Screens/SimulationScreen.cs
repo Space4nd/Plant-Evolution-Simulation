@@ -1,4 +1,5 @@
-﻿using Plant_Evolution_Simulation.Code;
+﻿using LibNoise.Modifier;
+using Plant_Evolution_Simulation.Code;
 using System.Diagnostics;
 using System.Windows.Forms.DataVisualization.Charting;
 
@@ -20,6 +21,26 @@ namespace Plant_Evolution_Simulation
             comboBox5.Items.AddRange(Enum.GetNames(typeof(GraphAxis)));
             comboBox4.SelectedIndex = 0;
             comboBox5.SelectedIndex = 0;
+            label1.Text = $"Seed: {terrain.Seed}";
+            label2.Text = $"Size: {terrain.Height}";
+            label3.Text = $"Altitude Range: {terrain.AltitudeRange}";
+            label4.Text = $"Sea Level: {terrain.SeaLevel}";
+            label5.Text = $"Year Length: {terrain.YearLength}";
+            label6.Text = $"Solar Constant: {terrain.SolarConstant}";
+            label7.Text = $"Axial Tilt: {terrain.AxialTilt}";
+            label8.Text = $"Day Offset: {terrain.DayOffset}";
+            label9.Text = $"Earth-Sun Dist: {terrain.EarthSunDist}";
+            label10.Text = $"Average Temp: {terrain.TemperatureAvg}";
+            label11.Text = $"Total Days: {terrain.TotalDays}";
+            label12.Text = $"Initial Frequency: {terrain.FrequencyInitial}";
+            label13.Text = $"Frequency % Change: {terrain.FrequencyPercentageChange}";
+            label14.Text = $"Altitude % Change: {terrain.AmplitudePercentageChange}";
+            label15.Text = $"Min Rain Humidity: {terrain.RainHumidityCutOff}";
+            label16.Text = $"Min Cloud Humidity: {terrain.CloudHumidityCutOff}";
+            label17.Text = $"Max Rain: {terrain.PrecipitationMax}";
+            label18.Text = $"Humidity Scaling: {terrain.HumidityDistanceLimit}";
+            label19.Text = $"Humidity Base: {terrain.HumidityBaseline}";
+            label20.Text = $"Temp Range: {terrain.TemperatureRange}";
         }
 
         private void ButtonBack_Click(object sender, EventArgs e)
@@ -68,9 +89,10 @@ namespace Plant_Evolution_Simulation
             comboBox2.Items.Clear();
             comboBox2.Items.Add("(Select Image)");
             comboBox2.SelectedIndex = 0;
-            foreach (FileInfo file in new DirectoryInfo(Path.Combine(Terrain.Directory.FullName, "Images")).GetFiles())
+            foreach (FileInfo file in Terrain.Directory.GetFiles())
             {
-                comboBox2.Items.Add(file.Name);
+                if (file.Name.EndsWith(".bmp"))
+                    comboBox2.Items.Add(file.Name);
             }
         }
 
@@ -90,7 +112,7 @@ namespace Plant_Evolution_Simulation
             if (comboBox2.SelectedIndex == 0 || comboBox2.SelectedItem is not string fileName)
                 return;
 
-            string imagePath = Path.Combine(Terrain.Directory.FullName, "Images", fileName);
+            string imagePath = Path.Combine(Terrain.Directory.FullName, fileName);
 
             if (!File.Exists(imagePath))
                 return;
@@ -126,6 +148,7 @@ namespace Plant_Evolution_Simulation
 
         private void ButtonDeleteSave(object sender, EventArgs e)
         {
+            Cursor = Cursors.WaitCursor;
             Terrain.Directory.Delete(true);
             (Parent as MainForm).SwitchScreen(new StartScreen());
         }
@@ -155,48 +178,48 @@ namespace Plant_Evolution_Simulation
                     trackBar1.Enabled = false;
                     trackBar2.Enabled = false;
                     trackBar3.Enabled = false;
-                    label1.Enabled = false;
-                    label2.Enabled = false;
-                    label3.Enabled = false;
-                    label4.Enabled = false;
-                    label5.Enabled = false;
-                    label6.Enabled = false;
+                    labelStepValue.Enabled = false;
+                    labelLatValue.Enabled = false;
+                    labelLonValue.Enabled = false;
+                    labelStep.Enabled = false;
+                    labelLat.Enabled = false;
+                    labelLon.Enabled = false;
                     break;
                 case 1:
                     trackBar1.Maximum = Terrain.Height / 2;
                     trackBar1.Enabled = true;
                     trackBar2.Enabled = false;
                     trackBar3.Enabled = true;
-                    label1.Enabled = true;
-                    label2.Enabled = false;
-                    label3.Enabled = true;
-                    label4.Enabled = true;
-                    label5.Enabled = false;
-                    label6.Enabled = true;
+                    labelStepValue.Enabled = true;
+                    labelLatValue.Enabled = false;
+                    labelLonValue.Enabled = true;
+                    labelStep.Enabled = true;
+                    labelLat.Enabled = false;
+                    labelLon.Enabled = true;
                     break;
                 case 2:
                     trackBar1.Maximum = Terrain.Width / 2;
                     trackBar1.Enabled = true;
                     trackBar2.Enabled = true;
                     trackBar3.Enabled = false;
-                    label1.Enabled = true;
-                    label2.Enabled = true;
-                    label3.Enabled = false;
-                    label4.Enabled = true;
-                    label5.Enabled = true;
-                    label6.Enabled = false;
+                    labelStepValue.Enabled = true;
+                    labelLatValue.Enabled = true;
+                    labelLonValue.Enabled = false;
+                    labelStep.Enabled = true;
+                    labelLat.Enabled = true;
+                    labelLon.Enabled = false;
                     break;
                 case 3:
                     trackBar1.Maximum = Terrain.YearLength;
                     trackBar1.Enabled = true;
                     trackBar2.Enabled = true;
                     trackBar3.Enabled = true;
-                    label1.Enabled = true;
-                    label2.Enabled = true;
-                    label3.Enabled = true;
-                    label4.Enabled = true;
-                    label5.Enabled = true;
-                    label6.Enabled = true;
+                    labelStepValue.Enabled = true;
+                    labelLatValue.Enabled = true;
+                    labelLonValue.Enabled = true;
+                    labelStep.Enabled = true;
+                    labelLat.Enabled = true;
+                    labelLon.Enabled = true;
                     break;
             }
             trackBar1.Value = trackBar1.Value;
@@ -216,19 +239,23 @@ namespace Plant_Evolution_Simulation
                     value = trackbar.Value - (trackbar.Value % trackbar.TickFrequency);
                 trackbar.Value = Math.Min(Math.Max(value, trackbar.Minimum), trackbar.Maximum);
 
-                label1.Text = $"{trackBar1.Value}";
-                label2.Text = $"{trackBar2.Value} °";
-                label3.Text = $"{trackBar3.Value} °";
+                labelStepValue.Text = $"{trackBar1.Value}";
+                labelLatValue.Text = $"{trackBar2.Value} °";
+                labelLonValue.Text = $"{trackBar3.Value} °";
             }
         }
 
         private void ButtonSave_Click(object sender, EventArgs e)
         {
+            Cursor = Cursors.WaitCursor;
+            (sender as Button).Text = "Saving...";
             if (Directory.Exists(Path.Combine(Terrain.Directory.FullName, "Graphs")))
                 Directory.Delete(Path.Combine(Terrain.Directory.FullName, "Graphs"), true);
             if (Directory.Exists(Path.Combine(Terrain.Directory.FullName, "Terrain")))
                 Directory.Delete(Path.Combine(Terrain.Directory.FullName, "Terrain"), true);
             Terrain.Save();
+            (sender as Button).Text = "Saved!";
+            Cursor = Cursors.Default;
         }
 
         private void TextBoxStep_TextChanged(object sender, EventArgs e)
@@ -241,7 +268,7 @@ namespace Plant_Evolution_Simulation
                 (Parent as MainForm).ApplyThemeChild(sender as TextBox);
                 buttonStep.Enabled = true;
             }
-            catch 
+            catch
             {
                 (sender as TextBox).BackColor = MainForm.Danger[MainForm.LightDark];
                 buttonStep.Enabled = false;
@@ -250,8 +277,16 @@ namespace Plant_Evolution_Simulation
 
         private void ButtonStep_Click(object sender, EventArgs e)
         {
+            Cursor = Cursors.WaitCursor;
             for (int i = 0; i < Convert.ToInt16(textBoxStep.Text); i++)
+            {
                 Terrain.Step();
+                label11.Text = $"Total Days: {Terrain.TotalDays}";
+                Invalidate();
+                foreach (Graph g in Terrain.Graphs.Array())
+                    g.Invalidate();
+            }
+            Cursor = Cursors.Default;
         }
 
         private void ButtonRePlant_Click(object sender, EventArgs e)

@@ -94,7 +94,7 @@ namespace Plant_Evolution_Simulation.Code
 
             for (int j = 0; j < sums.Length; j++)
                 AddPoint(j, Terrain.TotalDays, Metric == GraphMetrics.PlantCount ? sums[j] : sums[j] / count);
-            chart.Invalidate();
+            Invalidate();
         }
 
         private void PlotSpatial() // One-time latitude / longitude axis plot
@@ -370,6 +370,11 @@ namespace Plant_Evolution_Simulation.Code
 
             graph.chart.Invalidate();
             return graph;
+        }
+
+        public void Invalidate()
+        {
+            chart.Invalidate();
         }
     }
 }

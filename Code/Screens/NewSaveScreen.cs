@@ -27,6 +27,7 @@ namespace Plant_Evolution_Simulation.Code.Screens
         {
             if (sender is Button button && button.Text == "Create!")
             {
+                Cursor = Cursors.WaitCursor;
                 t = new(SaveDirectory);
                 buttonTab1.Height = 31;
                 buttonTab2.Height = 31;
@@ -68,10 +69,10 @@ namespace Plant_Evolution_Simulation.Code.Screens
                 buttonTab2.Enabled = true;
                 buttonTab3.Enabled = true;
                 buttonTab4.Enabled = true;
+                Cursor = Cursors.Default;
             }
             else
             {
-                SaveDirectory.CreateSubdirectory("Images");
                 NewTerrainEvent.Invoke(t);
             }
         }
