@@ -125,7 +125,7 @@ namespace Plant_Evolution_Simulation
             if (comboBox2.SelectedIndex == 0 || comboBox2.SelectedItem is not string fileName)
                 return;
 
-            File.Delete(Path.Combine(Terrain.Directory.FullName, "Images", fileName));
+            File.Delete(Path.Combine(Terrain.Directory.FullName, fileName));
             LoadImages();
         }
 

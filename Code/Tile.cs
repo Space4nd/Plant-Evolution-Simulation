@@ -43,9 +43,9 @@ namespace Plant_Evolution_Simulation.Code
             double z = latitude / 90;
             double ring = Math.Sqrt(1 - (z * z));
             double lonRad = longitude * Math.PI / 180;
-            Position[0] = ring * Math.Cos(lonRad);
-            Position[1] = ring * Math.Sin(lonRad);
-            Position[2] = z;
+            Position[0] = Math.Round(ring * Math.Cos(lonRad), 3);
+            Position[1] = Math.Round(ring * Math.Sin(lonRad), 3);
+            Position[2] = Math.Round(z);
             Area = 50000;// earthRadius * earthRadius * deltaLatitude * Math.Abs(Math.Sin(2 * deltaLatitude) - Math.Sin(deltaLatitude));
 
             Albedo = 0;

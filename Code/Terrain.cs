@@ -118,7 +118,7 @@ namespace Plant_Evolution_Simulation.Code
                     default:
                         break;
                 }
-                Step();
+                Step(false);
             }// simulate one full year to decide biomes
             for (int row = 0; row < Height; row++)
             {
@@ -398,9 +398,11 @@ namespace Plant_Evolution_Simulation.Code
                 {
                     Tile tile = terrain[latitude, longitude];
                     double sat = Math.Abs(tile.Precipitation / PrecipitationMax);
-                    double lum = 1 - Math.Clamp(tile.CloudCoverage, 0, 1) / 0.75;
+                    double lum = 1 - Math.Clamp(tile.CloudCoverage, 0, 1) * 0.75;
 
-                    int[] RGB = HSLtoRGB(240, sat, lum);
+                    if (tile.DistanceToEpicentre < 1)
+                        Console.WriteLine("");
+                    int[] RGB = HSLtoRGB(240 - (int)Math.Round(240 * Math.Max(1 - tile.DistanceToEpicentre, 0)), sat, lum);
                     Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
                     for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
@@ -597,39 +599,57 @@ namespace Plant_Evolution_Simulation.Code
         }
         #endregion
 
-        public void Step()
+        public void Step(bool disaster = true)
         {
             TotalDays++;
 
             Weather_Update();
-            //Random rand = new Random();
-            //if (rand.Next(20) == 1)
-            //{
-            //    Disaster d = rand.Next(1) switch // increase random max value to the number of disasters
-            //    {
-            //        0 => new SnowStorm(),
-            //        //1 => new [insert disaster here](),
-            //        _ => throw new InvalidOperationException("Unsupported disaster type.")
-            //    };
-            //    DisasterQueue.Add(d);
-            //}
-            //if (ActiveDisaster is not null)
-            //{
-            //    ActiveDisaster.Effects(ref terrain);
-            //    if (ActiveDisaster.duration <= 0)
-            //        ActiveDisaster = null;
+            Random rand = new Random();
+            if (disaster)
+            {
+                if (rand.Next(6) == 1)
+                {
+                    Disaster d;
+                    switch(rand.Next(7))
+                    {
+                        case 0:
+                            d = new ColdWave(); break;
+                        case 1:
+                            d = new Drought(); break;
+                        case 2:
+                            d = new FireStorm(); break;
+                        case 3:
+                            d = new Flood(); break;
+                        case 4:
+                            d = new HeatWave(); break;
+                        case 5:
+                            d = new SnowStorm(); break;
+                        case 6:
+                            d = new ThunderStorm(); break;
+                        default:
+                            throw new InvalidOperationException("Unsupported disaster type.");
+                    }
+                    if (d.strength > 0.1)
+                        DisasterQueue.Add(d);
+                }
+                if (ActiveDisaster is not null)
+                {
+                    ActiveDisaster.Effects(this);
+                    if (ActiveDisaster.duration <= 0)
+                        ActiveDisaster = null;
 
-            //}
-            //else
-            //{
-            //    if (DisasterQueue.Count > 0 && rand.Next(20) == 1)
-            //    {
-            //        Disaster d = DisasterQueue.Remove(0);
-            //        ActiveDisaster = d;
-            //        d.Trigger(ref terrain);
-            //        MessageBox.Show($"A NEW DISASTER HAS OCCURRED\nName: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}");
-            //    }
-            //}
+                }
+                else
+                {
+                    if (DisasterQueue.Count > 0 && rand.Next(5) == 1)
+                    {
+                        Disaster d = DisasterQueue.Remove(0);
+                        ActiveDisaster = d;
+                        d.Trigger(ref terrain);
+                        MessageBox.Show($"Name: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}", "A NEW DISASTER HAS OCCURRED");
+                    }
+                }
+            }
 
             for (int latitude = 0; latitude < Height; latitude++) // update tiles
             {

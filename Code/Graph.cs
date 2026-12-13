@@ -40,11 +40,9 @@ namespace Plant_Evolution_Simulation.Code
         public GraphMetrics Metric;
         public GraphAxis Axis;
         public int Step;           // Lat/Lon: every Nth row/col. Time: every Nth day
-        public int? LatFilter;      // only this row (ignored when Axis == Latitude)
-        public int? LonFilter;      // only this col (ignored when Axis == Longitude)
+        public int? LatFilter;      // only this row (ignored when Axis = Latitude)
+        public int? LonFilter;      // only this col (ignored when Axis = Longitude)
 
-        /// Creates a graph window measuring one metric. Latitude/Longitude graphs are plotted immediately
-        /// (create them after Terrain.Generate()). Time graphs register with the terrain and are fed from Terrain.Step().
         public Graph(Terrain terrain, GraphMetrics metric, GraphAxis axis, int step = 1, int? latFilter = null, int? lonFilter = null, bool plot = true)
         {
             Application.EnableVisualStyles();
