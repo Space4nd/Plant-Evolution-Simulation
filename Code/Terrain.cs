@@ -25,21 +25,21 @@ namespace Plant_Evolution_Simulation.Code
 
         public int AltitudeRange;
         public double AmplitudePercentageChange;
-        public double AxialTilt; // in degrees
+        public double AxialTilt;
         public double CloudHumidityCutOff;
         public int DayOffset;
-        public double EarthSunDist; //"measured in units of the semi-major axis a"
+        public double EarthSunDist; 
         public double FrequencyInitial;
         public double FrequencyPercentageChange;
-        public double HumidityBaseline; // baseline humidity regardless of sunlight
-        public int HumidityDistanceLimit;   // distance in tiles before humidity reaches 0
-        public double PrecipitationMax;  // mm per step at the heaviest cloud
+        public double HumidityBaseline;
+        public int HumidityDistanceLimit;
+        public double PrecipitationMax;  
         public double RainHumidityCutOff;
         public int SeaLevel;
-        public int SolarConstant; // power per square metre from the sun. ~1360 in space but ~1000 past the atmosphere
+        public int SolarConstant;
         public int TemperatureAvg;
         public int TemperatureRange;
-        public int YearLength; // in days
+        public int YearLength;
 
         public int TotalDays { private set; get; }
         public int Day => (TotalDays - 1) % YearLength + 1; 
@@ -51,9 +51,9 @@ namespace Plant_Evolution_Simulation.Code
             Directory = directory;
         }
 
-        public Tile Tile(int lat, int lon)
+        public Tile Tile(int row, int col)
         {
-            return terrain[lat, lon];
+            return terrain[row, col];
         }
 
         public void FillWithPlants()
@@ -82,8 +82,8 @@ namespace Plant_Evolution_Simulation.Code
                 double noise = Perlin.GetValue((float)(x * frequency), (float)(y * frequency), (float)(z * frequency));
                 height += noise * amplitude;
 
-                amplitude *= AmplitudePercentageChange;   // reduces amplitude each octave
-                frequency *= FrequencyPercentageChange;    // increases frequency each octave
+                amplitude *= AmplitudePercentageChange;
+                frequency *= FrequencyPercentageChange;
             }
 
             return height;
@@ -154,11 +154,11 @@ namespace Plant_Evolution_Simulation.Code
                 }
             }
 
-            for (int lat = 0; lat < Height; lat++) // Set Altitude 
+            for (int row = 0; row < Height; row++) // Set Altitude 
             {
-                for (int lon = 0; lon < Width; lon++)
+                for (int col = 0; col < Width; col++)
                 {
-                    Tile tile = terrain[lat, lon];
+                    Tile tile = terrain[row, col];
                     int altitude = (int)Math.Round(AltitudeRange * (GetNoise(tile, 8, 0, 0, 0) - minAltitude) / (maxAltitude - minAltitude) - SeaLevel);
                     tile.Altitude = altitude;
                     if (altitude < 0)
@@ -170,45 +170,45 @@ namespace Plant_Evolution_Simulation.Code
                 }
             }// Set Altitude and Stats for Oceans
 
-            for (int lat = 0; lat < Height; lat++) 
+            for (int row = 0; row < Height; row++) 
             {
-                for (int lon = 0; lon < Width; lon++)
+                for (int col = 0; col < Width; col++)
                 {
-                    Tile tile = terrain[lat, lon];
+                    Tile tile = terrain[row, col];
                     if (tile.Altitude < 0)
                         continue;
 
-                    int distance = CheckVerticalTiles(lat, lon, 1, HumidityDistanceLimit);
-                    distance = Math.Min(distance, CheckVerticalTiles(lat, lon, -1, HumidityDistanceLimit));
-                    distance = Math.Min(distance, CheckHorizontalTiles(lat, lon, 1, HumidityDistanceLimit));
-                    distance = Math.Min(distance, CheckHorizontalTiles(lat, lon, -1, HumidityDistanceLimit));
+                    int distance = CheckVerticalTiles(row, col, 1, HumidityDistanceLimit);
+                    distance = Math.Min(distance, CheckVerticalTiles(row, col, -1, HumidityDistanceLimit));
+                    distance = Math.Min(distance, CheckHorizontalTiles(row, col, 1, HumidityDistanceLimit));
+                    distance = Math.Min(distance, CheckHorizontalTiles(row, col, -1, HumidityDistanceLimit));
 
                     tile.DistanceToWater = distance;
-                    terrain[lat, lon].WaterPotential = Math.Pow(2, Math.Pow(HumidityDistanceLimit - distance, 2) / Math.Pow(HumidityDistanceLimit, 2)) - 1;
+                    terrain[row, col].WaterPotential = Math.Pow(2, Math.Pow(HumidityDistanceLimit - distance, 2) / Math.Pow(HumidityDistanceLimit, 2)) - 1;
                 }
             }// Water Potential
         }
 
-        private int CheckVerticalTiles(int lat, int lon, int direction, int limit)
+        private int CheckVerticalTiles(int r, int c, int direction, int limit)
         {
             int distance = 1;
-            int latitude = lat;
-            int longitude = lon;
+            int row = r;
+            int col = c;
             while (distance < limit)
             {
-                latitude += direction;
-                if (latitude >= Height)
+                row += direction;
+                if (row >= Height)
                 {
-                    latitude = Height + distance - limit; // resets to opposite longitude from the end latitude down
-                    longitude = (lon + Width / 2) % Width;
+                    row = Height + distance - limit; // resets to opposite longitude from the end latitude down
+                    col = (c + Width / 2) % Width;
                 }
-                if (latitude < 0)
+                if (row < 0)
                 {
-                    latitude = limit - distance; // resets to opposite longitude from the end latitude up
-                    longitude = (lon + Width / 2) % Width;
+                    row = limit - distance; // resets to opposite longitude from the end latitude up
+                    col = (c + Width / 2) % Width;
                 }
 
-                Tile tile = terrain[latitude, longitude];
+                Tile tile = terrain[row, col];
 
                 if (tile.DistanceToWater != -1) // check if tile has known distance
                 {
@@ -220,16 +220,16 @@ namespace Plant_Evolution_Simulation.Code
             return distance;
         }
 
-        private int CheckHorizontalTiles(int lat, int lon, int direction, int limit)
+        private int CheckHorizontalTiles(int r, int c, int direction, int limit)
         {
             int distance = 1;
-            int latitude = lat;
-            int longitude = lon;
+            int row = r;
+            int col = c;
             while (distance < limit)
             {
-                longitude = (longitude + direction + Width) % Width; // increments longitude without going out of bounds
+                col = (col + direction + Width) % Width; // increments longitude without going out of bounds
 
-                Tile tile = terrain[latitude, longitude];
+                Tile tile = terrain[row, col];
 
                 if (tile.DistanceToWater != -1) // check if known tile has known distance
                 {
@@ -247,13 +247,13 @@ namespace Plant_Evolution_Simulation.Code
             {
                 double declination = (Math.PI * AxialTilt / 180) * Math.Sin(2 * Math.PI / YearLength * (day - DayOffset));
 
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
-                    double lat = (0.5 - (double)latitude / Height) * Math.PI; // normalises latitude to between pi/2 and /pi/2
-                    double fraction = Math.Max(Math.Cos(lat - declination), 0);
-                    WeatherTable[day, latitude, 0] = SolarConstant * fraction / Math.Pow(EarthSunDist, 2);
+                    double latitude = (0.5 - (double)row / Height) * Math.PI; // normalises row to between pi/2 and -pi/2
+                    double fraction = Math.Max(Math.Cos(latitude - declination), 0);
+                    WeatherTable[day, row, 0] = SolarConstant * fraction / Math.Pow(EarthSunDist, 2);
 
-                    double x = -Math.Tan(lat) * Math.Tan(declination);
+                    double x = -Math.Tan(latitude) * Math.Tan(declination);
                     double dayLength;
                     if (x >= 1)
                         dayLength = 0;      // Polar night
@@ -261,8 +261,8 @@ namespace Plant_Evolution_Simulation.Code
                         dayLength = 24;     // Polar day
                     else
                         dayLength = (24.0 / Math.PI) * Math.Acos(x);
-                    WeatherTable[day, latitude, 1] = dayLength;
-                    WeatherTable[day, latitude, 2] = Math.Max(-73, TemperatureAvg - TemperatureRange * (Math.Pow(Math.Sin(lat), 2) - 2 * Math.Sin(lat) * Math.Sin(declination))); // baseline temperature
+                    WeatherTable[day, row, 1] = dayLength;
+                    WeatherTable[day, row, 2] = Math.Max(-73, TemperatureAvg - TemperatureRange * (Math.Pow(Math.Sin(latitude), 2) - 2 * Math.Sin(latitude) * Math.Sin(declination))); // baseline temperature
                 }
             }   
         }
@@ -270,22 +270,22 @@ namespace Plant_Evolution_Simulation.Code
 
         public void Update()
         {
-            for (int latitude = 0; latitude < Height; latitude++)
+            for (int row = 0; row < Height; row++)
             {
-                for (int longitude = 0; longitude < Width; longitude++)
+                for (int col = 0; col < Width; col++)
                 {
-                    Tile tile = terrain[latitude, longitude];
+                    Tile tile = terrain[row, col];
                     #region Sunlight
-                    int daylightHours = (int)Convert.ToInt16(WeatherTable[Day - 1, latitude, 1]);
-                    double sun = (1 - 0.4 * terrain[latitude, longitude].CloudCoverage * daylightHours / 24) * WeatherTable[Day - 1, latitude, 0];
-                    tile.Sunlight = sun * (1 - terrain[latitude, longitude].Albedo);
+                    int daylightHours = (int)Convert.ToInt16(WeatherTable[Day - 1, row, 1]);
+                    double sun = (1 - 0.4 * terrain[row, col].CloudCoverage * daylightHours / 24) * WeatherTable[Day - 1, row, 0];
+                    tile.Sunlight = sun * (1 - terrain[row, col].Albedo);
                     tile.DaylightHours = daylightHours;
 
                     double sunlightFactor = Math.Pow(2, sun * sun / 1852321) - 1; // "magic number" so that higher solar consts increase humidity more than earth
                     #endregion
 
                     #region TEMPERATURE
-                    double temperature = WeatherTable[Day - 1, latitude, 2] + 10 * GetNoise(tile, 2, 1, 0, TotalDays / 2.0) - 0.0065 * Math.Max(tile.Altitude, 0);
+                    double temperature = WeatherTable[Day - 1, row, 2] + 10 * GetNoise(tile, 2, 1, 0, TotalDays / 2.0) - 0.0065 * Math.Max(tile.Altitude, 0);
                     temperature += 0.025 * tile.Sunlight - (1 - tile.CloudCoverage);
                     tile.Temperature = 0.7 * temperature;
                     // Biotemperature
@@ -294,12 +294,12 @@ namespace Plant_Evolution_Simulation.Code
                     else if (temperature > 30)
                         temperature = 30;
 
-                    terrain[latitude, longitude].BiotemperatureSum += temperature;
+                    terrain[row, col].BiotemperatureSum += temperature;
 
                     if (Day == YearLength)
                     {
-                        terrain[latitude, longitude].Biotemperature = terrain[latitude, longitude].BiotemperatureSum / YearLength;
-                        terrain[latitude, longitude].BiotemperatureSum = 0;
+                        terrain[row, col].Biotemperature = terrain[row, col].BiotemperatureSum / YearLength;
+                        terrain[row, col].BiotemperatureSum = 0;
                     }
                     #endregion
 
@@ -311,10 +311,9 @@ namespace Plant_Evolution_Simulation.Code
                     tile.CloudCoverage = humidity > CloudHumidityCutOff ? Math.Clamp((humidity - CloudHumidityCutOff) / (1 - CloudHumidityCutOff), 0, 1) : 0;
 
                     tile.Precipitation = humidity > RainHumidityCutOff ? PrecipitationMax * Math.Clamp((humidity - RainHumidityCutOff) / (1.5 - RainHumidityCutOff), 0, 1) : 0;
-                    // Annual Precipitation
                     tile.PrecipitationSum += tile.Precipitation;
 
-                    if (Day == YearLength)               // last night step of the year
+                    if (Day == YearLength)
                     {
                         tile.PrecipitationAnnual = tile.PrecipitationSum;
                         tile.PrecipitationSum = 0;
@@ -328,13 +327,13 @@ namespace Plant_Evolution_Simulation.Code
         public void Image_Altitude()
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
-            for (int longitude = 0; longitude < Width; longitude++)
+            for (int col = 0; col < Width; col++)
             {
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
                     double hue;
                     double lum;
-                    double altitude = terrain[latitude, longitude].Altitude;
+                    double altitude = terrain[row, col].Altitude;
                     if (altitude > 0)
                     {
                         hue = 360 * altitude / (AltitudeRange - SeaLevel);
@@ -349,9 +348,9 @@ namespace Plant_Evolution_Simulation.Code
                     int[] RGB = HSLtoRGB(hue, 1, lum);
                     Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    for (int i = col * 3; i < (col + 1) * 3; i++)
                     {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        for (int j = row * 3; j < (row + 1) * 3; j++)
                         {
                             bitmap.SetPixel(i, j, colour);
                         }
@@ -368,15 +367,15 @@ namespace Plant_Evolution_Simulation.Code
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
 
-            for (int longitude = 0; longitude < Width; longitude++)
+            for (int col = 0; col < Width; col++)
             {
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
-                    Color colour = terrain[latitude, longitude].Biome.Colour;
+                    Color colour = terrain[row, col].Biome.Colour;
 
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    for (int i = col * 3; i < (col + 1) * 3; i++)
                     {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        for (int j = row * 3; j < (row + 1) * 3; j++)
                         {
                             bitmap.SetPixel(i, j, colour);
                         }
@@ -393,20 +392,20 @@ namespace Plant_Evolution_Simulation.Code
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
 
-            for (int longitude = 0; longitude < Width; longitude++)
+            for (int col = 0; col < Width; col++)
             {
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
-                    Tile tile = terrain[latitude, longitude];
+                    Tile tile = terrain[row, col];
                     double sat = Math.Abs(tile.Precipitation / PrecipitationMax);
                     double lum = 1 - Math.Clamp(tile.CloudCoverage, 0, 1) * 0.75;
 
-                    int[] RGB = HSLtoRGB(240 - (int)Math.Round(240 * Math.Max(1 - tile.DistanceToEpicentre, 0)), sat, lum);
+                    int[] RGB = HSLtoRGB(240, sat, lum);
                     Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    for (int i = col * 3; i < (col + 1) * 3; i++)
                     {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        for (int j = row * 3; j < (row + 1) * 3; j++)
                         {
                             bitmap.SetPixel(i, j, colour);
                         }
@@ -423,11 +422,11 @@ namespace Plant_Evolution_Simulation.Code
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
             int max = 0;
-            for (int longitude = 0; longitude < Width; longitude++)
+            for (int col = 0; col < Width; col++)
             {
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
-                    max = Math.Max(max, terrain[latitude, longitude].Plants.Count);
+                    max = Math.Max(max, terrain[row, col].Plants.Count);
                 }
             }
             if (max == 0)
@@ -436,16 +435,16 @@ namespace Plant_Evolution_Simulation.Code
                 return;
             }
             MessageBox.Show($"Maximum Plant Count: {max}");
-            for (int longitude = 0; longitude < Width; longitude++)
+            for (int col = 0; col < Width; col++)
             {
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
-                    int[] RGB = HSLtoRGB(0, 0, terrain[latitude, longitude].Plants.Count / (double)max);
+                    int[] RGB = HSLtoRGB(0, 0, terrain[row, col].Plants.Count / (double)max);
                     Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    for (int i = col * 3; i < (col + 1) * 3; i++)
                     {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        for (int j = row * 3; j < (row + 1) * 3; j++)
                         {
                             bitmap.SetPixel(i, j, colour);
                         }
@@ -462,17 +461,17 @@ namespace Plant_Evolution_Simulation.Code
         {
             var bitmap = new Bitmap(Width * 3, Height * 3);
 
-            for (int longitude = 0; longitude < Width; longitude++)
+            for (int col = 0; col < Width; col++)
             {
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
-                    Tile tile = terrain[latitude, longitude];
+                    Tile tile = terrain[row, col];
                     int[] RGB = HSLtoRGB(0, 0, Math.Abs(tile.Sunlight / SolarConstant));
                     Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    for (int i = col * 3; i < (col + 1) * 3; i++)
                     {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        for (int j = row * 3; j < (row + 1) * 3; j++)
                         {
                             bitmap.SetPixel(i, j, colour);
                         }
@@ -491,13 +490,13 @@ namespace Plant_Evolution_Simulation.Code
             double maxTemp = 0;
             double minTemp = 0;
 
-            for (int longitude = 0; longitude < Width; longitude++)
+            for (int col = 0; col < Width; col++)
             {
-                for (int latitude = 0; latitude < Height; latitude++)
+                for (int row = 0; row < Height; row++)
                 {
-                    double temp = terrain[latitude, longitude].Temperature;
+                    double temp = terrain[row, col].Temperature;
                     Color colour;
-                    if (!includeOceans && terrain[latitude, longitude].Altitude < 0)
+                    if (!includeOceans && terrain[row, col].Altitude < 0)
                         colour = Color.FromArgb(0, 0, 0);
                     else
                     {
@@ -512,9 +511,9 @@ namespace Plant_Evolution_Simulation.Code
                         colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
                     }
 
-                    for (int i = longitude * 3; i < (longitude + 1) * 3; i++)
+                    for (int i = col * 3; i < (col + 1) * 3; i++)
                     {
-                        for (int j = latitude * 3; j < (latitude + 1) * 3; j++)
+                        for (int j = row * 3; j < (row + 1) * 3; j++)
                         {
                             bitmap.SetPixel(i, j, colour);
                         }
@@ -650,15 +649,15 @@ namespace Plant_Evolution_Simulation.Code
                     Disaster d = DisasterQueue.Remove(0);
                     ActiveDisasters.Add(d);
                     d.Activate(ref terrain);
-                    //MessageBox.Show($"Name: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}", "A NEW DISASTER HAS OCCURRED");
+                    MessageBox.Show($"Name: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}", "A NEW DISASTER HAS OCCURRED");
                 }
             }
 
-            for (int latitude = 0; latitude < Height; latitude++) // update tiles
+            for (int row = 0; row < Height; row++) // update tiles
             {
-                for (int longitude = 0; longitude < Width; longitude++)
+                for (int col = 0; col < Width; col++)
                 {
-                    Tile tile = terrain[latitude, longitude];
+                    Tile tile = terrain[row, col];
                     tile.Update(Day % (YearLength / 10) == 0); // update foliage 10 times a year
                 }
             }
@@ -684,10 +683,9 @@ namespace Plant_Evolution_Simulation.Code
                     }
                 }
             }
-            DirectoryInfo subDirectory = Directory.CreateSubdirectory("Graphs");
             foreach (Graph g in Graphs.Array())
             {
-                g.Save(subDirectory.CreateSubdirectory(g.Name));
+                g.Save(Directory.CreateSubdirectory(g.Name));
             }
         }
 
@@ -760,7 +758,7 @@ namespace Plant_Evolution_Simulation.Code
                 Plant plant = Plant.FromCsv(line[2], lines[n + 1]);
                 terrain[Convert.ToInt16(line[0]), Convert.ToInt16(line[1])].AddPlant(plant);
             }
-            foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
+            foreach (DirectoryInfo directory in Directory.GetDirectories())
             {
                 Graphs.Add(Graph.Load(this, directory));
             }
