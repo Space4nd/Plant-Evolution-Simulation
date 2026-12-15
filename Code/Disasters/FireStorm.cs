@@ -17,9 +17,9 @@ namespace Plant_Evolution_Simulation.Code.Disasters
             name = "Fire Storm";
         }
 
-        public override void Effects(Terrain t)
+        public override void Trigger(Terrain t)
         {
-            base.Effects(t);
+            base.Trigger(t);
             for (int row = 0; row < t.terrain.GetLength(0); row++)
             {
                 for (int col = 0; col < t.terrain.GetLength(1); col++)
@@ -29,7 +29,7 @@ namespace Plant_Evolution_Simulation.Code.Disasters
                     {
                         tile.Temperature += 50 * (1 - tile.DistanceToEpicentre) * strength;
                         tile.CloudCoverage = Math.Min(tile.CloudCoverage * 1.3 * (1 - tile.DistanceToEpicentre) * strength, 1);
-                        tile.Humidity *= 0.5 * (1 - tile.DistanceToEpicentre) * strength;
+                        tile.Humidity /= 2 * (1 - tile.DistanceToEpicentre) * strength;
                     }
                 }
             }

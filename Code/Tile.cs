@@ -15,7 +15,6 @@ namespace Plant_Evolution_Simulation.Code
         public double Area;
             
         public List<Plant> Plants = new();
-        private bool _updating;
         private readonly List<Plant> Born = new();
         private readonly List<Plant> Dead = new();
         public double[] FoliageDensity = new double[Layers]; // percent sunlight that reaches each layer
@@ -36,16 +35,16 @@ namespace Plant_Evolution_Simulation.Code
         public double WaterPotential;
         #endregion
 
-        public Tile(double latitude, double longitude, int earthRadius, double deltaLatitude)
+        public Tile(double latitude, double longitude, double deltaLatitude)
         {
             CoordDeg[0] = latitude;
             CoordDeg[1] = longitude;
             double z = latitude / 90;
             double ring = Math.Sqrt(1 - (z * z));
             double lonRad = longitude * Math.PI / 180;
-            Position[0] = Math.Round(ring * Math.Cos(lonRad), 3);
-            Position[1] = Math.Round(ring * Math.Sin(lonRad), 3);
-            Position[2] = Math.Round(z);
+            Position[0] = Math.Round(ring * Math.Cos(lonRad), 5);
+            Position[1] = Math.Round(ring * Math.Sin(lonRad), 5);
+            Position[2] = Math.Round(z, 5);
             Area = 50000;// earthRadius * earthRadius * deltaLatitude * Math.Abs(Math.Sin(2 * deltaLatitude) - Math.Sin(deltaLatitude));
 
             Albedo = 0;
@@ -94,6 +93,8 @@ namespace Plant_Evolution_Simulation.Code
             foreach (Plant p in Born.Array())
             {
                 Plants.Add(p);
+                if (Plants.Count > 200)
+                    Plants.Remove(0);
             }
             Born.Clear();
             Dead.Clear();
@@ -102,15 +103,15 @@ namespace Plant_Evolution_Simulation.Code
         public void AddPlant(Plant plant)
         {
             Plants.Add(plant);
-            plant.Germinate += Germinate;
-            plant.Death += KillPlant;
+            plant.GerminateEvent += Germinate;
+            plant.DeathEvent += KillPlant;
         }
 
         public void Germinate(Plant plant)
         {
             Born.Add(plant);
-            plant.Germinate += Germinate;
-            plant.Death += KillPlant;
+            plant.GerminateEvent += Germinate;
+            plant.DeathEvent += KillPlant;
         }
 
         public void KillPlant(Plant plant)

@@ -17,9 +17,9 @@ namespace Plant_Evolution_Simulation.Code.Disasters
             name = "Flood";
         }
 
-        public override void Effects(Terrain t)
+        public override void Trigger(Terrain t)
         {
-            base.Effects(t);
+            base.Trigger(t);
             for (int row = 0; row < t.terrain.GetLength(0); row++)
             {
                 for (int col = 0; col < t.terrain.GetLength(1); col++)

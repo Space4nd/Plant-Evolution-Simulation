@@ -5,8 +5,8 @@ namespace Plant_Evolution_Simulation.Code
 {
     public class Plant
     {
-        public Action<Plant> Germinate;
-        public Action<Plant> Death;
+        public Action<Plant> GerminateEvent;
+        public Action<Plant> DeathEvent;
 
         public Genome Genes { private set; get; }
         public bool ReproductionEligible => Age >= Genes.ReproductionAge && ReproductionCooldown <= 0;
@@ -71,7 +71,7 @@ namespace Plant_Evolution_Simulation.Code
 
             if (Health <= 0)
             {
-                Death?.Invoke(this);
+                DeathEvent?.Invoke(this);
                 return;
             }
 
@@ -90,7 +90,7 @@ namespace Plant_Evolution_Simulation.Code
                 {
                     energy -= cost;
                     if (rand.NextDouble() < energy / (energy + 40.0))
-                        Germinate?.Invoke(new(g.Mutate()));
+                        GerminateEvent?.Invoke(new(g.Mutate()));
                     ActiveEnergy += energy - budget;
                     ReproductionCooldown = Math.Max((int)Math.Round(g.MaxHealth / 5), 5);
                 }
@@ -130,50 +130,6 @@ namespace Plant_Evolution_Simulation.Code
                 LowestLeaves = Convert.ToDouble(p[5]),
                 Width = Convert.ToDouble(p[6])
             };
-        }
-
-        public static Plant Load(FileInfo file)
-        {
-            Plant plant;
-            using (StreamReader sr = new StreamReader(file.FullName))
-            {
-                int age = Convert.ToInt16(sr.ReadLine());
-                double depth = Convert.ToDouble(sr.ReadLine()); 
-                double energyStored = Convert.ToDouble(sr.ReadLine());
-                double health = Convert.ToDouble(sr.ReadLine());
-                double height = Convert.ToDouble(sr.ReadLine());
-                double lowestLeaves = Convert.ToDouble(sr.ReadLine());
-                double width = Convert.ToDouble(sr.ReadLine());
-
-                // Construct Genome using a constructor or a factory method (assumed here)
-                Genome genes = new () {
-                    SunlightAbsorptionEfficiency = Convert.ToDouble(sr.ReadLine()),
-                    TemperatureOptimal = Convert.ToDouble(sr.ReadLine()),
-                    TemperatureRange = Convert.ToDouble(sr.ReadLine()),
-                    WaterOptimal = Convert.ToDouble(sr.ReadLine()),
-                    WaterRange = Convert.ToDouble(sr.ReadLine()),
-                    MaxHealth = Convert.ToDouble(sr.ReadLine()),
-                    LowestLeavesRatio = Convert.ToDouble(sr.ReadLine()),
-                    ReproductionAge = Convert.ToInt16(sr.ReadLine()),
-                    PriorityHealth = Convert.ToDouble(sr.ReadLine()),
-                    PrioritySeeds = Convert.ToDouble(sr.ReadLine()),
-                    PriorityStore = Convert.ToDouble(sr.ReadLine()),
-                    PriorityGrowthShoots = Convert.ToDouble(sr.ReadLine()),
-                    PriorityGrowthRoots = Convert.ToDouble(sr.ReadLine())
-                };
-
-                plant = new Plant(genes)
-                {
-                    Age = age,
-                    Depth = depth,
-                    EnergyStored = energyStored,
-                    Health = health,
-                    Height = height,
-                    LowestLeaves = lowestLeaves,
-                    Width = width
-                };
-            }
-            return plant;
         }
     }
 }

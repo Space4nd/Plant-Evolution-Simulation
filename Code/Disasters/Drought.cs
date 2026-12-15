@@ -17,9 +17,9 @@ namespace Plant_Evolution_Simulation.Code.Disasters
             name = "Drought";
         }
 
-        public override void Effects(Terrain t)
+        public override void Trigger(Terrain t)
         {
-            base.Effects(t);
+            base.Trigger(t);
             for (int row = 0; row < t.terrain.GetLength(0); row++)
             {
                 for (int col = 0; col < t.terrain.GetLength(1); col++)
@@ -27,7 +27,7 @@ namespace Plant_Evolution_Simulation.Code.Disasters
                     Tile tile = t.terrain[row, col];
                     if (tile.DistanceToEpicentre < 1)
                     {
-                        tile.Precipitation = Math.Max(tile.Precipitation - 10 * (1 - tile.DistanceToEpicentre) * strength, 0);
+                        tile.Precipitation = Math.Max(tile.Precipitation - 20 * (1 - tile.DistanceToEpicentre) * strength, 0);
                     }
                 }
             }

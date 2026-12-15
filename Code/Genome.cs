@@ -30,7 +30,7 @@ namespace Plant_Evolution_Simulation.Code
 
             Genome genes = new Genome
             {
-                SunlightAbsorptionEfficiency = Math.Clamp(Math.Round(SunlightAbsorptionEfficiency * random.Next(90, 110) / 100.0, 2), 0, 1),
+                SunlightAbsorptionEfficiency = Math.Clamp(Math.Round(SunlightAbsorptionEfficiency * random.Next(90, 110) / 100.0, 2), 0.1, 1),
                 TemperatureOptimal = Math.Round(TemperatureOptimal * random.Next(90, 110) / 100.0, 2),
                 TemperatureRange = Math.Round(TemperatureRange * random.Next(90, 110) / 100.0, 2),
                 WaterOptimal = Math.Round(WaterOptimal * random.Next(90, 110) / 100.0, 2),

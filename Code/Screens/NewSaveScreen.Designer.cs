@@ -917,11 +917,11 @@
             labelFreqInit.TabIndex = 1;
             labelFreqInit.Text = "Initial Frequency";
             // 
-            // labelAltitudeChange
+            // labelAmplitudeChange
             // 
             labelAmplitudeChange.AutoSize = true;
             labelAmplitudeChange.Location = new Point(300, 30);
-            labelAmplitudeChange.Name = "labelAltitudeChange";
+            labelAmplitudeChange.Name = "labelAmplitudeChange";
             labelAmplitudeChange.Size = new Size(149, 20);
             labelAmplitudeChange.TabIndex = 0;
             labelAmplitudeChange.Text = "Amplitude % Change";
@@ -946,8 +946,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(panelTab4);
             Controls.Add(panelTab3);
+            Controls.Add(panelTab4);
             Controls.Add(panelTab2);
             Controls.Add(panelTab1);
             Controls.Add(panel1);

@@ -90,7 +90,7 @@ namespace Plant_Evolution_Simulation.Code
         }
 
         #region Initialisation
-        public void Generate(bool seed = true)
+        public void Generate(bool seed = true, bool save = true)
         {
             GenerationStatus_Event?.Invoke(0);
             Perlin = new SimplexPerlin(Seed, LibNoise.NoiseQuality.Standard);
@@ -101,7 +101,7 @@ namespace Plant_Evolution_Simulation.Code
             InitArray();
             GenerationStatus_Event?.Invoke(1);
             TotalDays = 0;
-
+                
             for (int i = 0; i < YearLength; i++)
             {
                 switch (Math.Round(i / (double)YearLength, 1))
@@ -133,7 +133,8 @@ namespace Plant_Evolution_Simulation.Code
                 FillWithPlants();
 
             TotalDays = 0;
-            SaveTerrain();
+            if (save)
+                SaveTerrain();
             GenerationStatus_Event?.Invoke(5);
         }
 
@@ -141,24 +142,24 @@ namespace Plant_Evolution_Simulation.Code
         {
             double maxAltitude = 0;
             double minAltitude = 0;
-            for (int lat = 0; lat < Height; lat++)
+            for (int row = 0; row < Height; row++) // Initialise Tiles and find Min / Max Noise
             {
-                for (int lon = 0; lon < Width; lon++)
+                for (int col = 0; col < Width; col++)
                 {
-                    terrain[lat, lon] = new Tile((0.5 - (double)lat / Height) * 180, ((double)lon / Width - 0.5) * 360, 2000, Math.PI / Height);
+                    terrain[row, col] = new Tile((0.5 - (double)row / Height) * 180, ((double)col / Width - 0.5) * 360, Math.PI / Height);
 
-                    double altitude = GetNoise(terrain[lat, lon], 8, 0, 0, 0);
+                    double altitude = GetNoise(terrain[row, col], 8, 0, 0, 0);
                     maxAltitude = Math.Max(maxAltitude, altitude);
                     minAltitude = Math.Min(minAltitude, altitude);
                 }
-            }// Initialise Tiles and find Min / Max Noise
+            }
 
             for (int lat = 0; lat < Height; lat++) // Set Altitude 
             {
                 for (int lon = 0; lon < Width; lon++)
                 {
                     Tile tile = terrain[lat, lon];
-                    int altitude = (int)Math.Round(AltitudeRange * (GetNoise(tile, 8, 0, 0, 0) - minAltitude) / (maxAltitude - minAltitude) - SeaLevel); // normalise to approximate earth altitudes.if (tile.Altitude < 0)
+                    int altitude = (int)Math.Round(AltitudeRange * (GetNoise(tile, 8, 0, 0, 0) - minAltitude) / (maxAltitude - minAltitude) - SeaLevel);
                     tile.Altitude = altitude;
                     if (altitude < 0)
                     {
@@ -267,7 +268,7 @@ namespace Plant_Evolution_Simulation.Code
         }
         #endregion
 
-        public void Weather_Update()
+        public void Update()
         {
             for (int latitude = 0; latitude < Height; latitude++)
             {
@@ -340,7 +341,7 @@ namespace Plant_Evolution_Simulation.Code
                         lum = 0.6 + 0.4 * altitude / (AltitudeRange - SeaLevel);
                     }
                     else
-                    {
+                    {   
                         hue = 360 * (- altitude / SeaLevel);
                         lum = 0.4 * (1 - altitude / SeaLevel);
                     }
@@ -400,8 +401,6 @@ namespace Plant_Evolution_Simulation.Code
                     double sat = Math.Abs(tile.Precipitation / PrecipitationMax);
                     double lum = 1 - Math.Clamp(tile.CloudCoverage, 0, 1) * 0.75;
 
-                    if (tile.DistanceToEpicentre < 1)
-                        Console.WriteLine("");
                     int[] RGB = HSLtoRGB(240 - (int)Math.Round(240 * Math.Max(1 - tile.DistanceToEpicentre, 0)), sat, lum);
                     Color colour = Color.FromArgb(RGB[0], RGB[1], RGB[2]);
 
@@ -603,7 +602,7 @@ namespace Plant_Evolution_Simulation.Code
         {
             TotalDays++;
 
-            Weather_Update();
+            Update();
             Random rand = new Random();
             if (disaster)
             {
@@ -634,10 +633,9 @@ namespace Plant_Evolution_Simulation.Code
                 }
                 if (ActiveDisaster is not null)
                 {
-                    ActiveDisaster.Effects(this);
+                    ActiveDisaster.Trigger(this);
                     if (ActiveDisaster.duration <= 0)
                         ActiveDisaster = null;
-
                 }
                 else
                 {
@@ -645,8 +643,8 @@ namespace Plant_Evolution_Simulation.Code
                     {
                         Disaster d = DisasterQueue.Remove(0);
                         ActiveDisaster = d;
-                        d.Trigger(ref terrain);
-                        MessageBox.Show($"Name: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}", "A NEW DISASTER HAS OCCURRED");
+                        d.Activate(ref terrain);
+                        //MessageBox.Show($"Name: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}", "A NEW DISASTER HAS OCCURRED");
                     }
                 }
             }
@@ -656,7 +654,7 @@ namespace Plant_Evolution_Simulation.Code
                 for (int longitude = 0; longitude < Width; longitude++)
                 {
                     Tile tile = terrain[latitude, longitude];
-                    tile.Update(Day % YearLength / 12 == 0); // update foliage 12 times a year
+                    tile.Update(Day % (YearLength / 10) == 0); // update foliage 10 times a year
                 }
             }
 
@@ -743,7 +741,7 @@ namespace Plant_Evolution_Simulation.Code
                 YearLength = Convert.ToInt16(sr.ReadLine());
                 totalDays = Convert.ToInt16(sr.ReadLine());
             }
-            Generate(false);
+            Generate(false, false);
             TotalDays = totalDays;
 
             string path = Path.Combine(Directory.FullName, "Plants.txt");
@@ -753,9 +751,9 @@ namespace Plant_Evolution_Simulation.Code
             string[] lines = File.ReadAllLines(path);
             for (int n = 0; n < lines.Length - 1; n += 2)
             {
-                string[] head = lines[n].Split(',', 3); // row, col, rest of plant data
-                Plant plant = Plant.FromCsv(head[2], lines[n + 1]);
-                terrain[Convert.ToInt16(head[0]), Convert.ToInt16(head[1])].AddPlant(plant);
+                string[] line = lines[n].Split(',', 3); // row, col, rest of plant data
+                Plant plant = Plant.FromCsv(line[2], lines[n + 1]);
+                terrain[Convert.ToInt16(line[0]), Convert.ToInt16(line[1])].AddPlant(plant);
             }
             foreach (DirectoryInfo directory in (new DirectoryInfo(Path.Combine(Directory.FullName, "Graphs"))).GetDirectories())
             {

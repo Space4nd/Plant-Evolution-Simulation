@@ -225,12 +225,12 @@ namespace Plant_Evolution_Simulation.Code.Screens
                         trackBar7.Value = 81;
                         trackBar8.Value = 100;
                         trackBar9.Value = 35;
-                        trackBar10.Value = 70;
+                        trackBar10.Value = 80;
                         break;
                     case '3':
                         trackBar11.Value = 70;
-                        trackBar12.Value = 30;
-                        trackBar13.Value = 40;
+                        trackBar12.Value = 20;
+                        trackBar13.Value = 30;
                         trackBar14.Value = 10;
                         trackBar15.Value = 20;
                         break;

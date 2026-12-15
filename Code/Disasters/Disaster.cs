@@ -18,18 +18,23 @@
             z = Math.Round(rand.NextDouble(), 3) * 2 - 1;
         }
 
-        public void Trigger(ref Tile[,] t)
+        public void Activate(ref Tile[,] t)
         {
             FindDistances(ref t);
-            Tile closest = t[0, 0];
+            int maxRow = 0;
+            int maxCol = 0;
             for (int row = 0; row < t.GetLength(0); row++)
             {
                 for (int col = 0; col < t.GetLength(1); col++)
                 {
-                    if (t[row, col].DistanceToEpicentre < closest.DistanceToEpicentre)
-                        closest = t[row, col];
+                    if (t[row, col].DistanceToEpicentre < t[maxRow, maxCol].DistanceToEpicentre)
+                    {
+                        maxRow = row;
+                        maxCol = col;
+                    }
                 }
             }
+            Tile closest = t[maxRow, maxCol];
             x = closest.Position[0];
             y = closest.Position[1];
             z = closest.Position[2];
@@ -51,7 +56,7 @@
             }
         }
 
-        public virtual void Effects(Terrain t)
+        public virtual void Trigger(Terrain t)
         {
             duration--;
         }

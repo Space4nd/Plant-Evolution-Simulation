@@ -18,10 +18,8 @@ namespace Plant_Evolution_Simulation.Code
         PlantDepth,
         PlantStoredEnergy,
         Gene_SunlightAbsorption,
-        Gene_TemperatureOptimal,
-        Gene_TemperatureRange,
-        Gene_WaterOptimal,
-        Gene_WaterRange,
+        Gene_Temperature,
+        Gene_Water,
         Gene_MaxHealth,
         Gene_ReproductionAge
     }
@@ -66,6 +64,14 @@ namespace Plant_Evolution_Simulation.Code
                 case GraphMetrics.PlantHeight:
                     AddSeries("Avg Height", SeriesChartType.Line, Color.ForestGreen);
                     AddSeries("Avg Lowest Leaves", SeriesChartType.Line, Color.DarkOrange);
+                    break;
+                case GraphMetrics.Gene_Temperature:
+                    AddSeries("Avg Optimal Temperature", SeriesChartType.Line, Color.RebeccaPurple);
+                    AddSeries("Avg Temperature Range", SeriesChartType.Line, Color.PaleVioletRed);
+                    break;
+                case GraphMetrics.Gene_Water:
+                    AddSeries("Avg Optimal Water", SeriesChartType.Line, Color.BlueViolet);
+                    AddSeries("Avg Water Range", SeriesChartType.Line, Color.CornflowerBlue);
                     break;
                 default:
                     AddSeries(metric.ToString(), SeriesChartType.Line, Color.Firebrick);
@@ -181,17 +187,13 @@ namespace Plant_Evolution_Simulation.Code
                     case GraphMetrics.Gene_SunlightAbsorption:
                         sums[0] += plant.Genes.SunlightAbsorptionEfficiency;
                         break;
-                    case GraphMetrics.Gene_TemperatureOptimal:
+                    case GraphMetrics.Gene_Temperature:
                         sums[0] += plant.Genes.TemperatureOptimal;
+                        sums[1] += plant.Genes.TemperatureRange;
                         break;
-                    case GraphMetrics.Gene_TemperatureRange:
-                        sums[0] += plant.Genes.TemperatureRange;
-                        break;
-                    case GraphMetrics.Gene_WaterOptimal:
+                    case GraphMetrics.Gene_Water:
                         sums[0] += plant.Genes.WaterOptimal;
-                        break;
-                    case GraphMetrics.Gene_WaterRange:
-                        sums[0] += plant.Genes.WaterRange;
+                        sums[1] += plant.Genes.WaterRange;
                         break;
                     case GraphMetrics.Gene_MaxHealth:
                         sums[0] += plant.Genes.MaxHealth;
