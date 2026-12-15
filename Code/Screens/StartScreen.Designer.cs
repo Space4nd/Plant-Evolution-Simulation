@@ -33,6 +33,9 @@
             buttonOptions = new Button();
             buttonFiles = new Button();
             panel1 = new Panel();
+            pictureBox1 = new PictureBox();
+            panel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
             // labelTitle
@@ -98,10 +101,19 @@
             // 
             // panel1
             // 
+            panel1.Controls.Add(pictureBox1);
             panel1.Location = new Point(332, 128);
             panel1.Name = "panel1";
             panel1.Size = new Size(468, 322);
             panel1.TabIndex = 5;
+            // 
+            // pictureBox1
+            // 
+            pictureBox1.Location = new Point(21, 18);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new Size(429, 289);
+            pictureBox1.TabIndex = 0;
+            pictureBox1.TabStop = false;
             // 
             // StartScreen
             // 
@@ -114,6 +126,8 @@
             Controls.Add(labelTitle);
             Name = "StartScreen";
             Size = new Size(800, 450);
+            panel1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -124,5 +138,6 @@
         private Button buttonOptions;
         private Button buttonFiles;
         private Panel panel1;
+        private PictureBox pictureBox1;
     }
 }

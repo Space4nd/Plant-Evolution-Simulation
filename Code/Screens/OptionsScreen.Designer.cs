@@ -40,6 +40,8 @@
             labelRed = new Label();
             labelGreen = new Label();
             labelBlue = new Label();
+            pictureBox1 = new PictureBox();
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
             // buttonTheme
@@ -177,10 +179,19 @@
             labelBlue.Text = "Blue";
             labelBlue.TextAlign = ContentAlignment.MiddleRight;
             // 
+            // pictureBox1
+            // 
+            pictureBox1.Location = new Point(3, 73);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new Size(374, 374);
+            pictureBox1.TabIndex = 76;
+            pictureBox1.TabStop = false;
+            // 
             // OptionsScreen
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(pictureBox1);
             Controls.Add(labelBlue);
             Controls.Add(labelGreen);
             Controls.Add(labelRed);
@@ -195,6 +206,7 @@
             Controls.Add(buttonTheme);
             Name = "OptionsScreen";
             Size = new Size(800, 450);
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
             PerformLayout();
 
@@ -213,5 +225,6 @@
         private Label labelRed;
         private Label labelGreen;
         private Label labelBlue;
+        private PictureBox pictureBox1;
     }
 }

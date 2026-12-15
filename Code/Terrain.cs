@@ -17,7 +17,7 @@ namespace Plant_Evolution_Simulation.Code
         private double[,,] WeatherTable;
         public List<Graph> Graphs = new();
         public List<Disaster> DisasterQueue = new();
-        public Disaster? ActiveDisaster;
+        public List<Disaster> ActiveDisasters = new();
 
         public int Width => Height * 2;
         public int Height;
@@ -606,7 +606,7 @@ namespace Plant_Evolution_Simulation.Code
             Random rand = new Random();
             if (disaster)
             {
-                if (rand.Next(6) == 1)
+                if (rand.Next(3) == 1)
                 {
                     Disaster d;
                     switch(rand.Next(7))
@@ -631,21 +631,26 @@ namespace Plant_Evolution_Simulation.Code
                     if (d.strength > 0.1)
                         DisasterQueue.Add(d);
                 }
-                if (ActiveDisaster is not null)
+                if (ActiveDisasters.Count != 0)
                 {
-                    ActiveDisaster.Trigger(this);
-                    if (ActiveDisaster.duration <= 0)
-                        ActiveDisaster = null;
-                }
-                else
-                {
-                    if (DisasterQueue.Count > 0 && rand.Next(5) == 1)
+                    List<Disaster> depleted = new();
+                    foreach (Disaster d in ActiveDisasters.Array())
                     {
-                        Disaster d = DisasterQueue.Remove(0);
-                        ActiveDisaster = d;
-                        d.Activate(ref terrain);
-                        //MessageBox.Show($"Name: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}", "A NEW DISASTER HAS OCCURRED");
+                        d.Trigger(this);
+                        if (d.duration <= 0)
+                            depleted.Add(d);
                     }
+                    foreach (Disaster d in depleted.Array())
+                    {
+                        ActiveDisasters.Remove(d);
+                    }
+                }
+                if (DisasterQueue.Count > 0 && rand.Next(5) == 1)
+                {
+                    Disaster d = DisasterQueue.Remove(0);
+                    ActiveDisasters.Add(d);
+                    d.Activate(ref terrain);
+                    //MessageBox.Show($"Name: {d.name} \nPosition: {d.x}, {d.y}, {d.z} \nSize: {d.size} \nStrength: {d.strength} \nDuration: {d.duration}", "A NEW DISASTER HAS OCCURRED");
                 }
             }
 

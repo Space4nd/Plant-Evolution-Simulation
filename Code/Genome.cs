@@ -1,6 +1,4 @@
-﻿using System.Globalization;
-
-namespace Plant_Evolution_Simulation.Code
+﻿namespace Plant_Evolution_Simulation.Code
 {
     public class Genome
     {
@@ -12,13 +10,13 @@ namespace Plant_Evolution_Simulation.Code
 
         public double MaxHealth;
         public double LowestLeavesRatio;
-        public int ReproductionAge; // More offspring throughout life // Less energy for other things
+        public int ReproductionAge;
 
-        public double PriorityHealth; // More energy for healing // less energy for other things
-        public double PrioritySeeds; // More energy for reproduction = more offspring // Less energy for other things
-        public double PriorityStore; // More active energy for later use // less Energy for current growth
-        public double PriorityGrowthShoots; // More energy for stronger Shoots // Less energy for other
-        public double PriorityGrowthRoots;  // More energy for stronger Roots // Less energy for trunk
+        public double PriorityHealth;
+        public double PrioritySeeds;
+        public double PriorityStore;
+        public double PriorityGrowthShoots;
+        public double PriorityGrowthRoots;
 
         public Genome()
         {

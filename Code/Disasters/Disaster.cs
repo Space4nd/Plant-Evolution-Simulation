@@ -13,6 +13,7 @@
         public Disaster()
         {
             Random rand = new();
+            // put between -1 and 1
             x = Math.Round(rand.NextDouble(), 3) * 2 - 1;
             y = Math.Round(rand.NextDouble(), 3) * 2 - 1;
             z = Math.Round(rand.NextDouble(), 3) * 2 - 1;

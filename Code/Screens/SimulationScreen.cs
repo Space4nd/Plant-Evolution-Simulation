@@ -1,7 +1,5 @@
-﻿using LibNoise.Modifier;
-using Plant_Evolution_Simulation.Code;
+﻿using Plant_Evolution_Simulation.Code;
 using System.Diagnostics;
-using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Plant_Evolution_Simulation
 {

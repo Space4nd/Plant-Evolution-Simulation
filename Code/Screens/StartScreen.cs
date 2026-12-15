@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-
-namespace Plant_Evolution_Simulation
+﻿namespace Plant_Evolution_Simulation
 {
     public partial class StartScreen : UserControl
     {
@@ -23,7 +13,8 @@ namespace Plant_Evolution_Simulation
             buttonOptions.Font = MainForm.FontBody;
             buttonExit.Font = MainForm.FontBody;
 
-            this.Paint += new PaintEventHandler(StartPaint);
+            Paint += new PaintEventHandler(StartPaint);
+            pictureBox1.BackgroundImage = Image.FromFile("..\\..\\..\\Assets\\Picture1.png");
         }
 
         private void StartPaint(object sender, PaintEventArgs e)

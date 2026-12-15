@@ -1,15 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-
-namespace Plant_Evolution_Simulation
+﻿namespace Plant_Evolution_Simulation
 {
     public partial class OptionsScreen : UserControl
     {
@@ -25,7 +14,6 @@ namespace Plant_Evolution_Simulation
         {
             InitializeComponent();
 
-            // Set fonts on buttons
             foreach (Control c in Controls)
             {
                 if (c is System.Windows.Forms.Button)
@@ -42,10 +30,10 @@ namespace Plant_Evolution_Simulation
                 }
             }
 
-            // Initialises Combo Box
             comboBoxBiomeColours.Items.AddRange(biomes);
             comboBoxBiomeColours.SelectedIndex = 0;
             this.Paint += new PaintEventHandler(StartPaint);
+            pictureBox1.BackgroundImage = Image.FromFile("..\\..\\..\\Assets\\Picture2.png");
         }
 
         private void StartPaint(object sender, PaintEventArgs e)

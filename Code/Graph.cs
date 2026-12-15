@@ -1,8 +1,4 @@
-﻿using LibNoise.Modifier;
-using System.Globalization;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
-using System.Windows.Forms.DataVisualization.Charting;
+﻿using System.Windows.Forms.DataVisualization.Charting;
 
 namespace Plant_Evolution_Simulation.Code
 {

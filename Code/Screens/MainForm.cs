@@ -1,6 +1,5 @@
 using Plant_Evolution_Simulation.Code;
 using Plant_Evolution_Simulation.Code.Screens;
-using System.Diagnostics;
 
 namespace Plant_Evolution_Simulation
 {

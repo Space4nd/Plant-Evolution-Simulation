@@ -1,7 +1,4 @@
-﻿using System.Globalization;
-using System.IO;
-
-namespace Plant_Evolution_Simulation.Code
+﻿namespace Plant_Evolution_Simulation.Code
 {
     public class Plant
     {
